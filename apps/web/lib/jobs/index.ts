@@ -102,99 +102,81 @@ async function dispatchJobs(
   const results: DispatchResult[] = [];
   let published = 0;
   let deferred = 0;
-  let failed = 0;
   const isSingleDispatch = inputs.length === 1;
 
   for (const inputChunk of chunk(inputs, QSTASH_BATCH_CHUNK_SIZE)) {
     const jobName = inputChunk[0].name;
+    let responses: Awaited<ReturnType<typeof publishJobsToQStash>> | undefined;
+    let publishError: unknown;
 
     try {
-      const responses = await publishJobsToQStash(inputChunk);
-      const failedInputs: DispatchJobInput[] = [];
-
-      for (let index = 0; index < inputChunk.length; index++) {
-        const input = inputChunk[index];
-        const response = responses[index];
-
-        if (isPublishSuccess(response)) {
-          published++;
-          results.push({
-            status: "published",
-            messageId: response.messageId,
-          });
-
-          if (isSingleDispatch) {
-            console.log(`[jobs:${input.name}] published`, {
-              jobName: input.name,
-              label: buildJobLabel(input.name, input.options?.label),
-              messageId: response.messageId,
-              queue: input.options?.queue,
-              delay: input.options?.delay,
-              notBefore: input.options?.notBefore,
-            });
-          }
-
-          continue;
-        }
-
-        failedInputs.push(input);
-      }
-
-      if (failedInputs.length > 0) {
-        logger.error("jobs.publish_failed", {
-          jobName,
-          jobCount: failedInputs.length,
-          batch: !isSingleDispatch,
-        });
-
-        try {
-          const deferredResults = await deferJobs(failedInputs);
-          deferred += deferredResults.length;
-          results.push(...deferredResults);
-        } catch (error) {
-          logger.error("jobs.dispatch_lost", {
-            jobName,
-            jobCount: failedInputs.length,
-            error: toErrorFields(error),
-          });
-
-          failed += failedInputs.length;
-          await logger.flush();
-          throw error;
-        }
-      }
-
-      if (!isSingleDispatch) {
-        console.log(`[jobs:${jobName}] batch published`, {
-          jobName,
-          chunkSize: inputChunk.length,
-          published: inputChunk.length - failedInputs.length,
-          deferred: failedInputs.length,
-        });
-      }
+      responses = await publishJobsToQStash(inputChunk);
     } catch (error) {
+      publishError = error;
+    }
+
+    const failedInputs: DispatchJobInput[] = [];
+    for (let index = 0; index < inputChunk.length; index++) {
+      const input = inputChunk[index];
+      const response = responses?.[index];
+
+      if (isPublishSuccess(response)) {
+        published++;
+        results.push({
+          status: "published",
+          messageId: response.messageId,
+        });
+
+        if (isSingleDispatch) {
+          console.log(`[jobs:${input.name}] published`, {
+            jobName: input.name,
+            label: buildJobLabel(input.name, input.options?.label),
+            messageId: response.messageId,
+            queue: input.options?.queue,
+            delay: input.options?.delay,
+            notBefore: input.options?.notBefore,
+          });
+        }
+
+        continue;
+      }
+
+      failedInputs.push(input);
+    }
+
+    if (failedInputs.length > 0) {
       logger.error("jobs.publish_failed", {
         jobName,
-        jobCount: inputChunk.length,
+        jobCount: failedInputs.length,
         batch: !isSingleDispatch,
-        error: toErrorFields(error),
+        ...(publishError !== undefined && {
+          error: toErrorFields(publishError),
+        }),
       });
 
+      // A failed outbox write must not requeue jobs already confirmed by QStash.
       try {
-        const deferredResults = await deferJobs(inputChunk);
+        const deferredResults = await deferJobs(failedInputs);
         deferred += deferredResults.length;
         results.push(...deferredResults);
-      } catch (persistError) {
+      } catch (error) {
         logger.error("jobs.dispatch_lost", {
           jobName,
-          jobCount: inputChunk.length,
-          error: toErrorFields(persistError),
+          jobCount: failedInputs.length,
+          error: toErrorFields(error),
         });
-
-        failed += inputChunk.length;
         await logger.flush();
-        throw persistError;
+        throw error;
       }
+    }
+
+    if (responses && !isSingleDispatch) {
+      console.log(`[jobs:${jobName}] batch published`, {
+        jobName,
+        chunkSize: inputChunk.length,
+        published: inputChunk.length - failedInputs.length,
+        deferred: failedInputs.length,
+      });
     }
   }
 
@@ -203,7 +185,7 @@ async function dispatchJobs(
   return {
     published,
     deferred,
-    failed,
+    failed: 0,
     results,
   };
 }

@@ -20,7 +20,7 @@ export const trackSaleRequestSchema = z.object({
     .int()
     .min(0, "amount cannot be negative")
     .describe(
-      "The amount of the sale in cents (for all two-decimal currencies). If the sale is in a zero-decimal currency, pass the full integer value (e.g. `1580` JPY). Learn more: https://d.to/currency",
+      "The amount of the sale in the currency's minor units. For example, pass `1250` for 12.50 USD, `1580` for 1580 JPY, or `1250` for 1.250 KWD. Learn more: https://d.to/currency",
     ),
   currency: z
     .string()
