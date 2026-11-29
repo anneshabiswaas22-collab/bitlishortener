@@ -14,7 +14,7 @@ import {
 import { CursorRays, Hyperlink } from "@dub/ui/icons";
 import {
   cn,
-  getFirstAndLastDay,
+  getBillingPeriodBounds,
   getNextPlan,
   getPlanDetails,
   INFINITY_NUMBER,
@@ -41,7 +41,9 @@ function UsageInner() {
     linksUsage,
     linksLimit,
     billingCycleStart,
+    billingCycleEndsAt,
     plan,
+    planPeriod,
     planTier,
     slug,
     paymentFailedAt,
@@ -75,8 +77,12 @@ function UsageInner() {
 
   const [billingEnd] = useMemo(() => {
     if (billingCycleStart) {
-      const { lastDay } = getFirstAndLastDay(billingCycleStart);
-      const end = lastDay.toLocaleDateString("en-us", {
+      const { displayEnd } = getBillingPeriodBounds({
+        billingCycleStart,
+        billingCycleEndsAt,
+        planPeriod,
+      });
+      const end = displayEnd.toLocaleDateString("en-us", {
         month: "short",
         day: "numeric",
         year: "numeric",
@@ -84,7 +90,7 @@ function UsageInner() {
       return [end];
     }
     return [];
-  }, [billingCycleStart]);
+  }, [billingCycleStart, billingCycleEndsAt, planPeriod]);
 
   const [hovered, setHovered] = useState(false);
 

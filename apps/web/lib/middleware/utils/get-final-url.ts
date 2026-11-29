@@ -1,3 +1,4 @@
+import { safeDecodeURIComponent } from "@dub/utils";
 import {
   LOCALHOST_IP,
   REDIRECTION_QUERY_PARAM,
@@ -76,10 +77,14 @@ export const getFinalUrl = (
   // for Google Play Store links
   if (isGooglePlayStoreUrl(url)) {
     const { shortLink, searchParamsString } = parse(req);
-    const existingReferrer = urlObj.searchParams.get("referrer");
+    const existingReferrer = urlObj.searchParams.get("referrer") ?? "";
 
+    // The outer URL parser already decodes one layer. Only decode again for
+    // older links that encoded the entire referrer twice.
     const referrerSearchParam = new URLSearchParams(
-      existingReferrer ? decodeURIComponent(existingReferrer) : "",
+      !existingReferrer.includes("=") && /%3d/i.test(existingReferrer)
+        ? safeDecodeURIComponent(existingReferrer)
+        : existingReferrer,
     );
     referrerSearchParam.set("deepLink", `${shortLink}${searchParamsString}`);
     urlObj.searchParams.set("referrer", referrerSearchParam.toString());

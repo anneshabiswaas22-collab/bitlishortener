@@ -18,8 +18,31 @@ import {
   updateLinkBodySchemaExtended,
 } from "@/lib/zod/schemas/links";
 import { deepEqual, UTMTags } from "@dub/utils";
+import type { Link } from "@prisma/client";
 import { waitUntil } from "@vercel/functions";
 import { NextResponse } from "next/server";
+
+async function formatLinkResponse(link: Link) {
+  const tags = await prisma.tag.findMany({
+    where: {
+      links: {
+        some: {
+          linkId: link.id,
+        },
+      },
+    },
+    select: {
+      id: true,
+      name: true,
+      color: true,
+    },
+  });
+
+  return transformLink(
+    { ...link, tags: tags.map((tag) => ({ tag })) },
+    { skipDecodeKey: true },
+  );
+}
 
 // GET /api/links/[linkId] – get a link
 export const GET = withWorkspace(
@@ -38,32 +61,7 @@ export const GET = withWorkspace(
       });
     }
 
-    const tags = await prisma.tag.findMany({
-      where: {
-        links: {
-          some: {
-            linkId: link.id,
-          },
-        },
-      },
-      select: {
-        id: true,
-        name: true,
-        color: true,
-      },
-    });
-
-    const response = transformLink(
-      {
-        ...link,
-        tags: tags.map((tag) => {
-          return { tag };
-        }),
-      },
-      { skipDecodeKey: true },
-    );
-
-    return NextResponse.json(response, { headers });
+    return NextResponse.json(await formatLinkResponse(link), { headers });
   },
   {
     requiredPermissions: ["links.read"],
@@ -128,9 +126,9 @@ export const PATCH = withWorkspace(
       }),
     };
 
-    // if link and updatedLink are identical, return the link
+    // Return the existing link without writing when nothing changed.
     if (deepEqual(link, updatedLink)) {
-      return NextResponse.json(link, { headers });
+      return NextResponse.json(await formatLinkResponse(link), { headers });
     }
 
     if (updatedLink.projectId !== link?.projectId) {

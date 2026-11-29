@@ -13,6 +13,7 @@ export const getQRCodeQuerySchema = z.object({
     ),
   size: z.coerce
     .number()
+    .positive()
     .optional()
     .default(600)
     .describe(
@@ -46,6 +47,7 @@ export const getQRCodeQuerySchema = z.object({
     ),
   margin: z.coerce
     .number()
+    .nonnegative()
     .optional()
     .default(DEFAULT_MARGIN)
     .describe(

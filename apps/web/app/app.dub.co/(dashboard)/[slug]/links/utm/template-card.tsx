@@ -211,7 +211,7 @@ function UserTemplateAvatar({
 }: {
   template: UtmTemplateWithUserProps;
 }) {
-  const { user } = template;
+  const user = template.user ?? undefined;
 
   return (
     <Tooltip

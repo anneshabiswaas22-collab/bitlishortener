@@ -6,13 +6,6 @@ import chalk from "chalk";
 import { Command } from "commander";
 import ora from "ora";
 import prompts from "prompts";
-import * as z from "zod/v4";
-
-const domainOptionsSchema = z.object({
-  slug: z.string().min(3, {
-    message: "Please provide a valid slug",
-  }),
-});
 
 export const domains = new Command()
   .name("domains")
@@ -21,17 +14,12 @@ export const domains = new Command()
     const spinner = ora("Fetching domains").start();
 
     try {
-      const showDomains = async () => {
-        const slugs = await getDomains();
-        if (slugs) spinner.stop();
+      const slugs = await getDomains();
+      spinner.stop();
 
-        return [
-          ...slugs.map((slug) => ({
-            title: slug,
-            value: slug,
-          })),
-        ];
-      };
+      if (slugs.length === 0) {
+        throw new Error("No domains are available in your Dub workspace.");
+      }
 
       const options = await prompts(
         [
@@ -39,11 +27,7 @@ export const domains = new Command()
             type: "select",
             name: "domain",
             message: "Select a domain",
-            choices: await showDomains(),
-            validate: (value) => {
-              const result = domainOptionsSchema.shape.slug.safeParse(value);
-              return result.success || result.error.errors[0].message;
-            },
+            choices: slugs.map((slug) => ({ title: slug, value: slug })),
           },
         ],
         {
@@ -56,7 +40,7 @@ export const domains = new Command()
         },
       );
 
-      setConfig({ domain: options.domain });
+      await setConfig({ domain: options.domain });
       spinner.succeed("Done");
 
       logger.info("");

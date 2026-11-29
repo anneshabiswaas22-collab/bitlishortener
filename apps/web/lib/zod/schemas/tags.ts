@@ -55,7 +55,7 @@ const tagName = z
   .max(190)
   .describe("The name of the tag to create.");
 
-export const createTagBodySchema = z
+const tagBodySchema = z
   .object({
     name: tagName,
     color: tagColorSchema.describe(
@@ -65,18 +65,22 @@ export const createTagBodySchema = z
       deprecated: true,
     }),
   })
-  .partial()
-  .superRefine((data, ctx) => {
-    if (!data.name && !data.tag) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["name"],
-        message: "Name is required.",
-      });
-    }
-  });
+  .partial();
 
-export const updateTagBodySchema = createTagBodySchema;
+export const createTagBodySchema = tagBodySchema.superRefine((data, ctx) => {
+  if (!data.name && !data.tag) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["name"],
+      message: "Name is required.",
+    });
+  }
+});
+
+export const updateTagBodySchema = tagBodySchema.refine(
+  ({ name, tag, color }) => name || tag || color,
+  { path: ["name"], message: "Name or color is required." },
+);
 
 export const LinkTagSchema = z
   .object({

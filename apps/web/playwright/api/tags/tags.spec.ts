@@ -115,3 +115,32 @@ test("GET /tags", async ({ api }) => {
     if (tagId) await api.delete(`/api/tags/${tagId}`);
   }
 });
+
+test("PATCH /tags/{id} – accepts color-only and legacy name updates", async ({
+  api,
+}) => {
+  let tagId: string | undefined;
+  const name = randomName("tag");
+
+  try {
+    const { data: created } = await api.post<Tag>("/api/tags", {
+      name,
+      color: "red",
+    });
+    tagId = created.id;
+
+    const path = `/api/tags/${tagId}`;
+    expect(await api.patch(path, { color: "blue" })).toStrictEqual({
+      status: 200,
+      data: { id: tagId, name, color: "blue" },
+    });
+
+    const newName = randomName("renamed");
+    expect(await api.patch(path, { tag: newName })).toStrictEqual({
+      status: 200,
+      data: { id: tagId, name: newName, color: "blue" },
+    });
+  } finally {
+    if (tagId) await api.delete(`/api/tags/${tagId}`);
+  }
+});

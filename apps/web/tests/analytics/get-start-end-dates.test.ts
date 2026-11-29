@@ -1,3 +1,4 @@
+import { formatDateTooltip } from "@/lib/analytics/format-date-tooltip";
 import { getStartEndDates } from "@/lib/analytics/utils/get-start-end-dates";
 import { describe, expect, it } from "vitest";
 
@@ -52,5 +53,18 @@ describe("getStartEndDates", () => {
     });
 
     expect(granularity).toEqual("day");
+  });
+
+  it("labels hourly periods across a 25-hour local day", () => {
+    const range = {
+      start: "2026-10-31T04:00:00Z",
+      end: "2026-11-02T05:00:00Z",
+      timezone: "America/New_York",
+    };
+
+    expect(getStartEndDates(range).granularity).toBe("hour");
+    expect(formatDateTooltip(new Date("2026-11-01T05:30:00Z"), range)).toBe(
+      "1:30 AM",
+    );
   });
 });

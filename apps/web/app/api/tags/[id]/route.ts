@@ -10,29 +10,16 @@ import { NextResponse } from "next/server";
 export const PATCH = withWorkspace(
   async ({ req, params, workspace }) => {
     const { id } = params;
-    const { name, color } = updateTagBodySchema.parse(await req.json());
-
-    const tag = await prisma.tag.findFirst({
-      where: {
-        id,
-        projectId: workspace.id,
-      },
-    });
-
-    if (!tag) {
-      throw new DubApiError({
-        code: "not_found",
-        message: "Tag not found.",
-      });
-    }
+    const { name, tag, color } = updateTagBodySchema.parse(await req.json());
 
     try {
       const response = await prisma.tag.update({
         where: {
           id,
+          projectId: workspace.id,
         },
         data: {
-          name,
+          name: name ?? tag,
           color,
         },
       });
@@ -43,6 +30,13 @@ export const PATCH = withWorkspace(
         throw new DubApiError({
           code: "conflict",
           message: "A tag with that name already exists.",
+        });
+      }
+
+      if (error.code === "P2025") {
+        throw new DubApiError({
+          code: "not_found",
+          message: "Tag not found.",
         });
       }
 

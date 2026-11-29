@@ -21,7 +21,8 @@ export const createUTMTemplateBodySchema = z.object({
   ref: utmTagInputSchema.describe("The ref of the short link."),
 });
 
-export const updateUTMTemplateBodySchema = createUTMTemplateBodySchema;
+export const updateUTMTemplateBodySchema =
+  createUTMTemplateBodySchema.partial();
 
 export const UTMTemplateSchema = z.object({
   id: z.string(),

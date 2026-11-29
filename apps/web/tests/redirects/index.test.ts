@@ -230,8 +230,7 @@ describe.runIf(env.CI && env.VERCEL_ENV !== "Production")(
       const referrerEncoded = url.searchParams.get("referrer");
       expect(referrerEncoded).toBeTruthy();
 
-      const referrer = decodeURIComponent(referrerEncoded!);
-      const params = new URLSearchParams(referrer);
+      const params = new URLSearchParams(referrerEncoded!);
 
       expect(params.get("deepLink")).toBe("https://dub.sh/gps");
     });
@@ -251,8 +250,7 @@ describe.runIf(env.CI && env.VERCEL_ENV !== "Production")(
       const referrerEncoded = url.searchParams.get("referrer");
       expect(referrerEncoded).toBeTruthy();
 
-      const referrer = decodeURIComponent(referrerEncoded!);
-      const params = new URLSearchParams(referrer);
+      const params = new URLSearchParams(referrerEncoded!);
 
       expect(params.get("utm_source")).toBe("google");
       expect(params.get("deepLink")).toBe("https://dub.sh/gps-with-referrer");

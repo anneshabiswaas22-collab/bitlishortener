@@ -36,6 +36,7 @@
     "dev": "tsup --watch",
     "build": "tsup",
     "typecheck": "tsc --noEmit",
+    "test": "pnpm build && node --test",
     "clean": "rimraf dist",
     "start": "node dist/index.js "
   },
@@ -51,7 +52,6 @@
     "node-fetch": "^3.3.2",
     "open": "^10.1.0",
     "ora": "^7.0.1",
-    "package-json": "^8.1.1",
     "prompts": "^2.4.2",
     "zod": "^3.23.8"
   },
@@ -63,7 +63,6 @@
     "rimraf": "^5.0.10",
     "ts-node": "^10.9.2",
     "tsup": "^6.7.0",
-    "type-fest": "^4.26.1",
     "typescript": "^5.6.2"
   }
 }

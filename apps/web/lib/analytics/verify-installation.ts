@@ -23,7 +23,8 @@ export type VerifyInstallationResult =
       error: VerifyError;
     };
 
-const SCRIPT_TAG_RE = /<script\b[^>]*>/gi;
+const HTML_COMMENT_RE = /<!--[\s\S]*?(?:-->|$)/g;
+const SCRIPT_TAG_RE = /<script(?=[\s/>])[^>]*>/gi;
 const DUB_SCRIPT_RE =
   /dubcdn\.com\/analytics|data-sdkn=["']@dub\/analytics["']|@dub\/analytics/i;
 const DUB_SRC_RE =
@@ -32,16 +33,17 @@ const CONVERSION_SRC_RE =
   /src\s*=\s*(?:["'][^"']*dubcdn\.com\/analytics[^"']*conversion-tracking[^"']*["']|[^\s>]*dubcdn\.com\/analytics[^\s>]*conversion-tracking[^\s>]*)/i;
 const SDK_NAME_RE =
   /data-sdkn\s*=\s*(?:["']@dub\/analytics["']|@dub\/analytics(?=[\s>/]))/i;
-const PUBLISHABLE_KEY_RE = /data-publishable-key=/i;
+const PUBLISHABLE_KEY_RE = /\sdata-publishable-key\s*=/i;
 
 export function analyzeDubAnalyticsScript(
   html: string,
 ): "ok" | VerifyErrorCode {
-  const scriptTags = html.match(SCRIPT_TAG_RE) ?? [];
+  const markup = html.replace(HTML_COMMENT_RE, " ");
+  const scriptTags = markup.match(SCRIPT_TAG_RE) ?? [];
   const dubScripts = scriptTags.filter((tag) => DUB_SCRIPT_RE.test(tag));
 
   if (dubScripts.length === 0) {
-    if (DUB_SCRIPT_RE.test(html)) {
+    if (DUB_SCRIPT_RE.test(markup)) {
       return "malformed";
     }
 
