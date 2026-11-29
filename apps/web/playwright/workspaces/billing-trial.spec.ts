@@ -37,7 +37,9 @@ test.describe("Billing trial checkout", () => {
     await installBillingCheckoutMocks(page, { slug, baseURL: dashboardOrigin });
 
     try {
-      await page.goto(`/${slug}/settings/billing/upgrade`);
+      await page.goto(`/${slug}/settings/billing/upgrade`, {
+        waitUntil: "domcontentloaded",
+      });
       await expect(page.getByTestId(testIds.billing.plansHeading)).toBeVisible({
         timeout: 30_000,
       });
@@ -119,7 +121,9 @@ test.describe("Free trial user navigation", () => {
   test("billing settings page shows trial banner and CTAs", async ({
     page,
   }) => {
-    await page.goto(`/${slug}/settings/billing`);
+    await page.goto(`/${slug}/settings/billing`, {
+      waitUntil: "domcontentloaded",
+    });
 
     await expect(page.getByTestId(testIds.billing.trialBanner)).toBeVisible({
       timeout: 15_000,
@@ -131,7 +135,9 @@ test.describe("Free trial user navigation", () => {
   test("upgrade page shows Activate plan for current Business plan", async ({
     page,
   }) => {
-    await page.goto(`/${slug}/settings/billing/upgrade`);
+    await page.goto(`/${slug}/settings/billing/upgrade`, {
+      waitUntil: "domcontentloaded",
+    });
 
     await expect(page.getByTestId(testIds.billing.plansHeading)).toBeVisible({
       timeout: 30_000,
@@ -160,7 +166,9 @@ test.describe("Free trial user navigation", () => {
       },
     );
 
-    await page.goto(`/${slug}/settings/billing`);
+    await page.goto(`/${slug}/settings/billing`, {
+      waitUntil: "domcontentloaded",
+    });
 
     await page.getByTestId(testIds.billing.startPaidPlan).click();
     await expect(
@@ -171,13 +179,16 @@ test.describe("Free trial user navigation", () => {
     ).toBeVisible();
     await page.getByTestId(testIds.billing.confirmStartPaidPlan).click();
 
-    await page.waitForURL((u) => {
-      const url = new URL(u);
-      return (
-        url.searchParams.get("upgraded") === "true" &&
-        url.searchParams.get("plan") === "business"
-      );
-    });
+    await page.waitForURL(
+      (u) => {
+        const url = new URL(u);
+        return (
+          url.searchParams.get("upgraded") === "true" &&
+          url.searchParams.get("plan") === "business"
+        );
+      },
+      { waitUntil: "domcontentloaded" },
+    );
     await expect(page.getByTestId(testIds.billing.upgradedHeading)).toBeVisible(
       { timeout: 15_000 },
     );
