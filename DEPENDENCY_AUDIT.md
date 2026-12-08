@@ -6,14 +6,14 @@ The root `LICENSE.md` covers the open-source code and identifies Enterprise Edit
 
 ## Services for self-hosting
 
-| Service | Use |
-| --- | --- |
-| MySQL and Prisma | Required for application data and Prisma schema generation. The local Compose file supplies MySQL and a PlanetScale-compatible HTTP proxy. |
-| Redis or Upstash Redis | Required for caching, rate limits, and several application flows. Local development needs a Redis REST-compatible endpoint. |
-| Tinybird | Required for analytics features. |
-| Resend or SMTP | Required for email sign-in and notifications. The local Compose file supplies MailHog for SMTP testing. |
-| Stripe | Optional for billing and paid plans. |
-| Vercel or Cloudflare | Optional for deployment and domain or edge integrations. Configure the corresponding API credentials only for the features used. |
+| Service                | Use                                                                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| MySQL and Prisma       | Required for application data and Prisma schema generation. The local Compose file supplies MySQL and a PlanetScale-compatible HTTP proxy. |
+| Redis or Upstash Redis | Required for caching, rate limits, and several application flows. Local development needs a Redis REST-compatible endpoint.                |
+| Tinybird               | Required for analytics features.                                                                                                           |
+| Resend or SMTP         | Required for email sign-in and notifications. The local Compose file supplies MailHog for SMTP testing.                                    |
+| Stripe                 | Optional for billing and paid plans.                                                                                                       |
+| Vercel or Cloudflare   | Optional for deployment and domain or edge integrations. Configure the corresponding API credentials only for the features used.           |
 
 QStash supports background jobs and requires its own endpoint and credentials when those jobs are enabled. The application also has optional OAuth, object storage, and other integrations documented in `apps/web/.env.example`.
 
