@@ -6,7 +6,7 @@ import { UnsubscribeForm } from "./unsubscribe-form";
 
 export const metadata = constructMetadata({
   title: "Email Preferences – BitliShortener",
-  description: "Manage your email subscription preferences on Dub",
+  description: "Manage your email subscription preferences on BitliShortener",
   noIndex: true,
 });
 

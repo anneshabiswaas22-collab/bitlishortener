@@ -211,7 +211,7 @@ export default function AddEditIntegrationForm({
             <h2 className="text-sm font-medium text-neutral-900">
               Application slug
             </h2>
-            <InfoTooltip content="Unique slug for this application on Dub" />
+            <InfoTooltip content="Unique slug for this application on BitliShortener" />
           </label>
           <div className="relative mt-2 rounded-md shadow-sm">
             <input

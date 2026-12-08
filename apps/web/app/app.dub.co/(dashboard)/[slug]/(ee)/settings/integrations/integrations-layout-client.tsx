@@ -98,7 +98,7 @@ function IntegrationsLayoutContent({ children }: { children: ReactNode }) {
           ? undefined
           : {
               title:
-                "Use Dub with your existing favorite tools with our seamless integrations.",
+                "Use BitliShortener with your existing favorite tools with our seamless integrations.",
               href: "https://dub.co/integrations",
             }
       }
