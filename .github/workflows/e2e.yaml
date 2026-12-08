@@ -7,7 +7,7 @@ jobs:
   api-tests:
     timeout-minutes: 30
     if: >-
-      (github.repository == 'dubinc/dub.link' || github.repository == 'dubinc/dub') &&
+      (github.repository == 'anneshabiswaas22-collab/bitlishortener') &&
       github.event_name == 'deployment_status' &&
       github.event.deployment_status.state == 'success'
     runs-on: ubuntu-latest

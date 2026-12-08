@@ -12,7 +12,9 @@ import { LoadingSpinner, Photo } from "./icons";
 export function LinkPreview({ defaultUrl }: { defaultUrl?: string }) {
   const searchParams = useSearchParams();
   const url =
-    defaultUrl || searchParams?.get("url") || "https://github.com/dubinc/dub";
+    defaultUrl ||
+    searchParams?.get("url") ||
+    "https://github.com/anneshabiswaas22-collab/bitlishortener";
   const [debouncedUrl] = useDebounce(getUrlFromString(url), 500);
   const hostname = useMemo(() => {
     return getDomainWithoutWWW(debouncedUrl || "");
@@ -124,7 +126,10 @@ export function LinkPreviewPlaceholder({
           disabled
           className="block w-full rounded-md border-neutral-200 pl-10 text-sm text-neutral-900 placeholder-neutral-400 shadow-lg focus:border-neutral-500 focus:outline-none focus:ring-neutral-500"
           placeholder="Enter your URL"
-          defaultValue={defaultUrl || "https://github.com/dubinc/dub"}
+          defaultValue={
+            defaultUrl ||
+            "https://github.com/anneshabiswaas22-collab/bitlishortener"
+          }
         />
       </div>
       <div className="relative overflow-hidden rounded-md border border-neutral-300 bg-neutral-50">

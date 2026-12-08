@@ -15,7 +15,7 @@ import { AuthorizeWorkspaceProvider } from "./authorize-workspace-context";
 import { ScopesRequested } from "./scopes-requested";
 
 export const metadata = constructMetadata({
-  title: "Authorize API access | Dub",
+  title: "Authorize API access | BitliShortener",
   noIndex: true,
 });
 

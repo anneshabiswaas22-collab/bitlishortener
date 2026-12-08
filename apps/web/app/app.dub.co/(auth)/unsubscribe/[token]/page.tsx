@@ -5,7 +5,7 @@ import { constructMetadata } from "@dub/utils";
 import { UnsubscribeForm } from "./unsubscribe-form";
 
 export const metadata = constructMetadata({
-  title: "Email Preferences – Dub",
+  title: "Email Preferences – BitliShortener",
   description: "Manage your email subscription preferences on Dub",
   noIndex: true,
 });

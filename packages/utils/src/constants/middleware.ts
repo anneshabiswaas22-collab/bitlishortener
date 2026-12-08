@@ -14,7 +14,7 @@ export const DEFAULT_REDIRECTS = {
 };
 
 export const DUB_HEADERS = {
-  "x-powered-by": "Dub - The Modern Link Attribution Platform",
+  "x-powered-by": "BitliShortener",
 };
 
 export const REDIRECTION_QUERY_PARAM = "redir_url";

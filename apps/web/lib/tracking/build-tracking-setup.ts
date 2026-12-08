@@ -1,6 +1,8 @@
 import { guides, StackItem, stackItems } from "@/ui/guides/integrations";
 
-const ANALYTICS_SCRIPT_BASE = "https://www.dubcdn.com/analytics/script.js";
+const ANALYTICS_SCRIPT_BASE =
+  process.env.NEXT_PUBLIC_ANALYTICS_SCRIPT_URL ||
+  "https://www.dubcdn.com/analytics/script.js";
 
 const REACT_PACKAGE_LINE =
   "Use the @dub/analytics package with this workspace's publishable key. Do not add the Dub script tag unless a guide says to.";
@@ -177,7 +179,10 @@ function composeTrackingSetupPrompt({
   const analyticsScriptUrl =
     scriptSegments.length === 0
       ? ANALYTICS_SCRIPT_BASE
-      : `https://www.dubcdn.com/analytics/script.${scriptSegments.join(".")}.js`;
+      : ANALYTICS_SCRIPT_BASE.replace(
+          /\.js(?=\?|$)/,
+          `.${scriptSegments.join(".")}.js`,
+        );
   const stackTitles = stack
     .map((id) => stackItems.find((item) => item.id === id)?.title)
     .filter((title): title is string => Boolean(title));

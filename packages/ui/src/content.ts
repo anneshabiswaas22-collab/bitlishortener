@@ -49,7 +49,7 @@ export const FEATURES_LIST = [
   },
   {
     id: "links",
-    title: "Dub Links",
+    title: "BitliShortener",
     description: "Short links with superpowers",
     icon: DubLinksIcon,
     href: "/links",
@@ -201,7 +201,7 @@ export const SOCIAL_LINKS = [
   {
     name: "GitHub",
     icon: Github,
-    href: "https://github.com/dubinc/dub",
+    href: "https://github.com/anneshabiswaas22-collab/bitlishortener",
   },
   {
     name: "YouTube",

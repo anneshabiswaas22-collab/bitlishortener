@@ -7,7 +7,7 @@ on:
 
 jobs:
   label_on_pr:
-    if: github.repository == 'dubinc/dub.link' || github.repository == 'dubinc/dub'
+    if: github.repository == 'anneshabiswaas22-collab/bitlishortener'
     runs-on: ubuntu-latest
 
     permissions:

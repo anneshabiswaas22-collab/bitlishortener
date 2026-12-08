@@ -1,40 +1,35 @@
-export const SHORT_DOMAIN = "dub.sh";
+export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "BitliShortener";
+export const HOME_DOMAIN =
+  process.env.NEXT_PUBLIC_HOME_DOMAIN || "http://localhost:8888";
+export const SHORT_DOMAIN =
+  process.env.NEXT_PUBLIC_SHORT_DOMAIN || "go.localhost:8888";
+
+export const API_DOMAIN =
+  process.env.NEXT_PUBLIC_API_DOMAIN || "http://api.localhost:8888";
+export const APP_DOMAIN =
+  process.env.NEXT_PUBLIC_APP_DOMAIN ||
+  (process.env.NEXT_PUBLIC_VERCEL_ENV === "preview" &&
+  process.env.NEXT_PUBLIC_VERCEL_URL
+    ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}`
+    : "http://localhost:8888");
 
 export const API_HOSTNAMES = new Set([
-  "api.dub.co",
-  "api-staging.dub.co",
+  new URL(API_DOMAIN).host,
   `api.${SHORT_DOMAIN}`,
   "api.localhost:8888",
   "api.localhost",
 ]);
 
-export const API_DOMAIN =
-  process.env.NEXT_PUBLIC_VERCEL_ENV === "production"
-    ? "https://api.dub.co"
-    : process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
-      ? "https://api-staging.dub.co"
-      : "http://api.localhost:8888";
-
-export const APP_DOMAIN =
-  process.env.NEXT_PUBLIC_VERCEL_ENV === "production"
-    ? "https://app.dub.co"
-    : process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
-      ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL || "preview.dub.co"}`
-      : "http://localhost:8888";
-
-export const APP_DOMAIN_WITH_NGROK =
-  process.env.NEXT_PUBLIC_VERCEL_ENV === "production"
-    ? "https://app.dub.co"
-    : process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
-      ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL || "preview.dub.co"}`
-      : process.env.NEXT_PUBLIC_NGROK_URL || "http://localhost:8888";
+export const APP_DOMAIN_WITH_NGROK = ["production", "preview"].includes(
+  process.env.NEXT_PUBLIC_VERCEL_ENV || "",
+)
+  ? APP_DOMAIN
+  : process.env.NEXT_PUBLIC_NGROK_URL || APP_DOMAIN;
 
 export const isAppHostname = (hostname: string) => {
-  if (process.env.NEXT_PUBLIC_VERCEL_ENV === "preview") {
-    // pattern of our preview URLs are always "dub-<random-string>.dub.co"
-    return hostname.startsWith("dub-") && hostname.endsWith(".dub.co");
-  }
-  return new Set(["app.dub.co", "localhost:8888", "localhost"]).has(hostname);
+  return new Set([new URL(APP_DOMAIN).host, "localhost:8888", "localhost"]).has(
+    hostname,
+  );
 };
 
 export const DUB_LOGO = "https://assets.dub.co/logo.png";

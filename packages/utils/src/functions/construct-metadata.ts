@@ -1,30 +1,13 @@
 import { Metadata } from "next";
+import { APP_NAME, HOME_DOMAIN } from "../constants/main";
 
 export function constructMetadata({
   title,
   fullTitle,
-  description = "Dub is the modern link attribution platform for short links and conversion tracking.",
-  image = "https://assets.dub.co/thumbnail.jpg",
+  description = "BitliShortener helps you manage short links and conversion tracking.",
+  image = null,
   video,
-  icons = [
-    {
-      rel: "apple-touch-icon",
-      sizes: "32x32",
-      url: "https://assets.dub.co/favicons/apple-touch-icon.png",
-    },
-    {
-      rel: "icon",
-      type: "image/png",
-      sizes: "32x32",
-      url: "https://assets.dub.co/favicons/favicon-32x32.png",
-    },
-    {
-      rel: "icon",
-      type: "image/png",
-      sizes: "16x16",
-      url: "https://assets.dub.co/favicons/favicon-16x16.png",
-    },
-  ],
+  icons = [{ rel: "icon", url: "/favicon.ico" }],
   url,
   canonicalUrl,
   noIndex = false,
@@ -42,9 +25,7 @@ export function constructMetadata({
   manifest?: string | URL | null;
 } = {}): Metadata {
   return {
-    title:
-      fullTitle ||
-      (title ? `${title} | Dub` : "Dub - The Modern Link Attribution Platform"),
+    title: fullTitle || (title ? `${title} | ${APP_NAME}` : APP_NAME),
     description,
     openGraph: {
       title,
@@ -67,10 +48,9 @@ export function constructMetadata({
       ...(video && {
         player: video,
       }),
-      creator: "@dubdotco",
     },
     icons,
-    metadataBase: new URL("https://dub.co"),
+    metadataBase: new URL(HOME_DOMAIN),
     ...((url || canonicalUrl) && {
       alternates: {
         canonical: url || canonicalUrl,

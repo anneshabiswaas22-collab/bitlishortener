@@ -177,11 +177,13 @@ module.exports = withPlausibleProxy({
       // for dub proxy
       {
         source: "/_proxy/dub/script.js",
-        destination: "https://www.dubcdn.com/analytics/script.js",
+        destination:
+          process.env.NEXT_PUBLIC_ANALYTICS_SCRIPT_URL ||
+          "https://www.dubcdn.com/analytics/script.js",
       },
       {
         source: "/_proxy/dub/track/:path*",
-        destination: "https://api.dub.co/track/:path*",
+        destination: `${process.env.NEXT_PUBLIC_API_DOMAIN || "http://api.localhost:8888"}/track/:path*`,
       },
     ];
   },

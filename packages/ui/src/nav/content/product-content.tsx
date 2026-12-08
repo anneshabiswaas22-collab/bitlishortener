@@ -31,7 +31,7 @@ const products = [
         <DubLinksIcon className="size-2.5 text-orange-900" />
       </div>
     ),
-    title: "Dub Links",
+    title: "BitliShortener",
     description: "Short links with superpowers for modern marketing teams.",
     href: "/links",
     color: "#f4950c",

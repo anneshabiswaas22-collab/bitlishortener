@@ -117,10 +117,10 @@
   "homepage": "https://dub.co",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dubinc/dub.git"
+    "url": "git+https://github.com/anneshabiswaas22-collab/bitlishortener.git"
   },
   "bugs": {
-    "url": "https://github.com/dubinc/dub/issues"
+    "url": "https://github.com/anneshabiswaas22-collab/bitlishortener/issues"
   },
   "keywords": [
     "dub",

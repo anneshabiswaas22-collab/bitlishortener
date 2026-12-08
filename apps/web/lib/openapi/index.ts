@@ -18,7 +18,7 @@ import { trackPaths } from "./track";
 export const document = createDocument({
   openapi: "3.0.3",
   info: {
-    title: "Dub API",
+    title: "BitliShortener API",
     description:
       "Dub is the modern link attribution platform for short links and conversion tracking.",
     version: "0.0.1",
@@ -29,7 +29,7 @@ export const document = createDocument({
     },
     license: {
       name: "AGPL-3.0 license",
-      url: "https://github.com/dubinc/dub/blob/main/LICENSE.md",
+      url: "https://github.com/anneshabiswaas22-collab/bitlishortener/blob/main/LICENSE.md",
     },
   },
   servers: [

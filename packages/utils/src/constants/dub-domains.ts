@@ -40,7 +40,7 @@ export const DUB_DOMAINS = [
     verified: true,
     primary: false,
     archived: false,
-    placeholder: "https://github.com/dubinc/dub",
+    placeholder: "https://github.com/anneshabiswaas22-collab/bitlishortener",
     allowedHostnames: ["github.com"],
     description: "Branded domain for GitHub links (repositories, gists, etc.).",
     projectId: DUB_WORKSPACE_ID,

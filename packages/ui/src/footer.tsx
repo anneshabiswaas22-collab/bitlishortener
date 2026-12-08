@@ -35,7 +35,7 @@ const socials = [
   {
     name: "GitHub",
     icon: Github,
-    href: "https://github.com/dubinc/dub",
+    href: "https://github.com/anneshabiswaas22-collab/bitlishortener",
   },
   {
     name: "YouTube",
