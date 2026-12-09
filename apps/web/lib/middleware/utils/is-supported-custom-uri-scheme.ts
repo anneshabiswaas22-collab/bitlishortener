@@ -1,3 +1,5 @@
+import { isUpiPaymentUrl } from "@/lib/links/upi-payment";
+
 const supportedCustomURISchemes = [
   "mailto:",
   "sms:",
@@ -8,5 +10,8 @@ const supportedCustomURISchemes = [
 ];
 
 export const isSupportedCustomURIScheme = (url: string) => {
-  return supportedCustomURISchemes.some((protocol) => url.startsWith(protocol));
+  return (
+    isUpiPaymentUrl(url) ||
+    supportedCustomURISchemes.some((protocol) => url.startsWith(protocol))
+  );
 };
