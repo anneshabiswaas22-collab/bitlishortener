@@ -104,6 +104,7 @@ export interface RedisLinkProps {
   android?: string;
   geo?: object;
   doIndex?: boolean;
+  smartAppOpen?: boolean;
   projectId?: string;
   webhookIds?: string[];
   testVariants?: z.infer<typeof ABTestVariantsSchema>;

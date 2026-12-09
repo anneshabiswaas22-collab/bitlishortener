@@ -28,6 +28,8 @@ model Link {
   linkRetentionCleanupDisabledAt DateTime? // When link retention cleanup (see domain.linkRetentionDays) was explicitly disabled
   doIndex                        Boolean   @default(false) // we don't index short links by default
 
+  smartAppOpen Boolean @default(false) // Offer a native app handoff on supported mobile destinations
+
   // Custom device targeting
   ios     String? @db.Text // custom link for iOS devices
   android String? @db.Text // custom link for Android devices

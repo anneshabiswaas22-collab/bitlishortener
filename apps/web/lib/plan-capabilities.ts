@@ -12,6 +12,18 @@ export const getPlanCapabilities = (
     canTrackConversions: !!plan && !["free", "pro"].includes(plan),
     canInstallAdvancedIntegrations:
       !!plan && ["enterprise", "advanced"].includes(plan),
+    canUseSmartAppOpen:
+      !!plan &&
+      [
+        "pro",
+        "business",
+        "business plus",
+        "business extra",
+        "business max",
+        "advanced",
+        "agency",
+        "enterprise",
+      ].includes(plan),
     canRequestSlackSupportInvite: !!plan && ["enterprise"].includes(plan),
   };
 };

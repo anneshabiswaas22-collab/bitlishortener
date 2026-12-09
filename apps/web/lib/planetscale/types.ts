@@ -20,6 +20,7 @@ export interface EdgeLinkProps {
   expiredUrl: string | null;
   createdAt: string;
   trackConversion: boolean;
+  smartAppOpen?: number;
 }
 
 export interface EdgeDomainProps {

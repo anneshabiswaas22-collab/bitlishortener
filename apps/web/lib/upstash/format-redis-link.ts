@@ -44,6 +44,7 @@ export function formatRedisLink(link: ExpandedLink): RedisLinkProps {
     ...(geo && { geo: geo as object }),
     ...(projectId && { projectId }), // projectId can be undefined for anonymous links
     ...(doIndex && { doIndex: true }),
+    ...(Number(link.smartAppOpen) === 1 && { smartAppOpen: true }),
     ...(webhookIds.length > 0 && { webhookIds }),
     ...(Boolean(
       testVariants && testCompletedAt && new Date(testCompletedAt) > new Date(),

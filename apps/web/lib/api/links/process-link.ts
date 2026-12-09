@@ -1,4 +1,6 @@
 import { verifyFolderAccess } from "@/lib/folder/permissions";
+import { getSmartAppTarget } from "@/lib/links/smart-app";
+import { getPlanCapabilities } from "@/lib/plan-capabilities";
 import { checkIfUserExists, getRandomKey } from "@/lib/planetscale";
 import { prisma } from "@/lib/prisma";
 import { isNotHostedImage } from "@/lib/storage";
@@ -110,6 +112,23 @@ export async function processLink<T extends Record<string, any>>({
       error: "Missing destination URL",
       code: "bad_request",
     };
+  }
+
+  if (payload.smartAppOpen) {
+    if (!getPlanCapabilities(workspace?.plan).canUseSmartAppOpen) {
+      return {
+        link: payload,
+        error: "Upgrade to Pro to use Smart App Open.",
+        code: "forbidden",
+      };
+    }
+    if (!getSmartAppTarget(url)) {
+      return {
+        link: payload,
+        error: "Smart App Open requires a supported destination URL.",
+        code: "unprocessable_entity",
+      };
+    }
   }
 
   const domains = workspace
