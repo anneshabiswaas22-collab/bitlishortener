@@ -5,6 +5,17 @@ export const getPlanCapabilities = (
   plan: WorkspaceProps["plan"] | undefined | string,
 ) => {
   return {
+    canUseQrPrintStudio:
+      !!plan &&
+      [
+        "pro",
+        "business",
+        "business plus",
+        "business extra",
+        "business max",
+        "advanced",
+        "enterprise",
+      ].includes(plan),
     canAddFolder: !!plan && !["free"].includes(plan),
     canManageFolderPermissions: !!plan && !["free", "pro"].includes(plan), // default access level is write
     canManageCustomers: !!plan && !["free", "pro"].includes(plan),

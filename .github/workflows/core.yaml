@@ -70,6 +70,10 @@ jobs:
           pnpm --filter web prisma:generate
           pnpm --filter web exec prisma validate --schema=./prisma/schema
 
+      - name: Test QR print studio
+        working-directory: apps/web
+        run: pnpm exec vitest run --no-file-parallelism tests/qr
+
       - name: Check TypeScript
         run: |
           pnpm --filter @dub/utils check-types

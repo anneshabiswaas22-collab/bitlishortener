@@ -375,7 +375,7 @@ function circlePath(cx: number, cy: number, r: number): string {
  * Returns a compound SVG path for the finder-pattern border ring using the
  * evenodd fill rule, so the gap is transparent (no white rectangle needed).
  */
-function finderBorderPath(
+export function finderBorderPath(
   x: number,
   y: number,
   borderStyle: MarkerBorderStyle,

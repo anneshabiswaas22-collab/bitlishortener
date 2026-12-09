@@ -22,7 +22,7 @@ import {
 } from "../api/tokens/scopes";
 import { throwIfNoAccess } from "../api/tokens/throw-if-no-access";
 import { normalizeWorkspaceId } from "../api/workspaces/workspace-id";
-import { withAxiomBodyLog } from "../axiom/server";
+import { withAxiom, withAxiomBodyLog } from "../axiom/server";
 import { getFeatureFlags } from "../edge-config";
 import { hashToken } from "./hash-token";
 import { rateLimitRequest } from "./rate-limit-request";
@@ -69,16 +69,19 @@ export const withWorkspace = (
     requiredPermissions = [],
     requiredRoles = [],
     legacyScopeGrants = [], // permissions that older restricted tokens keep on this route only
+    logRequestBody = true,
     featureFlag, // if the action needs a specific feature flag
   }: {
     requiredPlan?: Array<PlanProps>;
     requiredPermissions?: PermissionAction[];
     requiredRoles?: WorkspaceRole[];
     legacyScopeGrants?: LegacyScopeGrant[];
+    logRequestBody?: boolean;
     featureFlag?: BetaFeatures;
   } = {},
 ) => {
-  return withAxiomBodyLog(
+  const logRequest = logRequestBody ? withAxiomBodyLog : withAxiom;
+  return logRequest(
     async (
       req,
       { params: initialParams }: { params: Promise<Record<string, string>> },

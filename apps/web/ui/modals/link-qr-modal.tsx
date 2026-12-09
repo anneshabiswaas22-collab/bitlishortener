@@ -1,3 +1,4 @@
+import { getPlanCapabilities } from "@/lib/plan-capabilities";
 import { getQRData } from "@/lib/qr";
 import { QRCodeDesign } from "@/lib/qr/types";
 import useDomain from "@/lib/swr/use-domain";
@@ -12,6 +13,7 @@ import {
 } from "@dub/ui";
 import { Crown } from "@dub/ui/icons";
 import { DUB_QR_LOGO, linkConstructor } from "@dub/utils";
+import dynamic from "next/dynamic";
 import {
   Dispatch,
   SetStateAction,
@@ -26,6 +28,8 @@ import {
   SegmentTab,
   SegmentedControl,
 } from "./qr-code-design-fields";
+
+const QRPrintStudio = dynamic(() => import("./qr-print-studio"));
 
 export type { QRCodeDesign };
 
@@ -66,6 +70,8 @@ function LinkQRModalInner({
     enabled: showLinkQRModal,
   });
 
+  const [printStudio, setPrintStudio] = useState(false);
+  const canPrint = getPlanCapabilities(plan).canUseQrPrintStudio;
   const isPro = plan && plan !== "free";
 
   const url = useMemo(
@@ -105,6 +111,16 @@ function LinkQRModalInner({
     [url, data, hideLogo, logo],
   );
 
+  if (printStudio && canPrint && workspaceId)
+    return (
+      <QRPrintStudio
+        key={workspaceId}
+        workspaceId={workspaceId}
+        shortLink={url}
+        onBack={() => setPrintStudio(false)}
+      />
+    );
+
   return (
     <form
       className="flex flex-col gap-6 p-4"
@@ -139,6 +155,21 @@ function LinkQRModalInner({
           </Tooltip>
         </div>
       </div>
+
+      {workspaceId &&
+        (canPrint ? (
+          <button
+            type="button"
+            className="self-start text-sm font-medium underline"
+            onClick={() => setPrintStudio(true)}
+          >
+            Open print studio
+          </button>
+        ) : (
+          <a className="self-start text-sm underline" href={`/${slug}/upgrade`}>
+            Upgrade to Pro for print studio
+          </a>
+        ))}
 
       <QRCodeDesignFields
         data={data}
