@@ -1,3 +1,4 @@
+import { getSmartAppTarget } from "@/lib/links/smart-app";
 import { recordClick as recordClickJob } from "@/lib/tinybird";
 import { formatRedisLink } from "@/lib/upstash";
 import {
@@ -605,13 +606,41 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
       }),
     );
 
+    if (
+      cachedLink.smartAppOpen &&
+      !isBot &&
+      (ua.os?.name === "iOS" || ua.os?.name === "Android") &&
+      getSmartAppTarget(finalUrl)
+    ) {
+      const handoff = new URL("/smart-app-open", req.url);
+      handoff.searchParams.set(
+        "device",
+        ua.os.name === "iOS" ? "ios" : "android",
+      );
+      handoff.searchParams.set("destination", finalUrl);
+      return createResponseWithCookies(
+        NextResponse.rewrite(handoff, {
+          headers: {
+            ...DUB_HEADERS,
+            "Cache-Control": "private, no-store",
+            "X-Robots-Tag": "noindex",
+            "Referrer-Policy": "no-referrer",
+          },
+        }),
+        cookieData,
+      );
+    }
+
     return createResponseWithCookies(
       NextResponse.redirect(finalUrl, {
         headers: {
           ...DUB_HEADERS,
+          ...(cachedLink.smartAppOpen && {
+            "Cache-Control": "private, no-store",
+          }),
           ...(!shouldIndex && { "X-Robots-Tag": "googlebot: noindex" }),
         },
-        status: key === "_root" ? 301 : 302,
+        status: key === "_root" && !cachedLink.smartAppOpen ? 301 : 302,
       }),
       cookieData,
     );

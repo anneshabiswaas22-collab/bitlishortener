@@ -36,6 +36,7 @@ export const expectedLink: Omit<Partial<Link>, "saleAmount"> & {
   utm_content: null,
   rewrite: false,
   doIndex: false,
+  smartAppOpen: false,
   ios: null,
   android: null,
   geo: null,

@@ -461,6 +461,12 @@ export const createLinkBodySchema = z.object({
       "Geo targeting information for the short link in JSON format `{[COUNTRY]: https://example.com }`. See https://d.to/geo for more information.",
     )
     .meta({ id: "linkGeoTargeting" }),
+  smartAppOpen: z
+    .boolean()
+    .optional()
+    .describe(
+      "Open supported destinations in their mobile app with a web fallback.",
+    ),
   doIndex: z
     .boolean()
     .optional()
@@ -661,6 +667,10 @@ export const LinkSchema = z
       .boolean()
       .default(false)
       .describe("Whether the short link uses link cloaking."),
+    smartAppOpen: z
+      .boolean()
+      .default(false)
+      .describe("Whether Smart App Open is enabled."),
     doIndex: z
       .boolean()
       .default(false)
@@ -844,6 +854,7 @@ export const linkEventSchema = LinkSchema.extend({
   // coerce boolean fields
   archived: z.coerce.boolean(),
   doIndex: z.coerce.boolean(),
+  smartAppOpen: z.coerce.boolean().default(false),
   proxy: z.coerce.boolean(),
   publicStats: z.coerce.boolean(),
   rewrite: z.coerce.boolean(),

@@ -23,6 +23,7 @@ import { LinkFeatureButtons } from "@/ui/links/link-builder/link-feature-buttons
 import { LinkPreview } from "@/ui/links/link-builder/link-preview";
 import { OptionsList } from "@/ui/links/link-builder/options-list";
 import { QRCodePreview } from "@/ui/links/link-builder/qr-code-preview";
+import { SmartAppOpenToggle } from "@/ui/links/link-builder/smart-app-open-toggle";
 import { TagSelect } from "@/ui/links/link-builder/tag-select";
 import { useLinkBuilderSubmit } from "@/ui/links/link-builder/use-link-builder-submit";
 import { useMetatags } from "@/ui/links/link-builder/use-metatags";
@@ -207,6 +208,7 @@ function LinkBuilderInner({
 
                 <LinkCommentsInput />
 
+                <SmartAppOpenToggle />
                 <ConversionTrackingToggle />
 
                 <div className="flex grow flex-col justify-end">

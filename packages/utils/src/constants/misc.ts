@@ -18,6 +18,7 @@ export const DEFAULT_LINK_PROPS: any = {
   ios: null,
   android: null,
   doIndex: false,
+  smartAppOpen: false,
 
   clicks: 0,
   userId: "",
