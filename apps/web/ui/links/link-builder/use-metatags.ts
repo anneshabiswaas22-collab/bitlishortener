@@ -1,3 +1,4 @@
+import { isUpiPaymentUrl } from "@/lib/links/upi-payment";
 import {
   LinkFormData,
   useLinkBuilderContext,
@@ -19,7 +20,7 @@ export function useMetatags({ enabled = true }: { enabled?: boolean } = {}) {
 
   useEffect(() => {
     // no need to generate metatags if proxy is enabled
-    if (proxy) {
+    if (proxy || isUpiPaymentUrl(debouncedUrl)) {
       setGeneratingMetatags(false);
       return;
     }

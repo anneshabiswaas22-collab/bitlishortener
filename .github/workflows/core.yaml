@@ -56,6 +56,9 @@ jobs:
         working-directory: apps/web
         run: |
           pnpm exec vitest run --no-file-parallelism \
+            tests/links/business-templates.test.ts \
+            tests/links/business-template-api.test.ts \
+            tests/links/business-template-redirects.test.ts \
             tests/misc/base64.test.ts \
             tests/misc/create-id.test.ts \
             tests/misc/format-percentage.test.ts \

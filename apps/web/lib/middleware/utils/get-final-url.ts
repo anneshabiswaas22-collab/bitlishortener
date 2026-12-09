@@ -1,3 +1,4 @@
+import { isUpiPaymentUrl } from "@/lib/links/upi-payment";
 import {
   LOCALHOST_IP,
   REDIRECTION_QUERY_PARAM,
@@ -19,6 +20,9 @@ export const getFinalUrl = (
     clickId?: string;
   },
 ) => {
+  // Payment fields belong to the saved destination. Never merge visitor input into them.
+  if (isUpiPaymentUrl(url)) return url.replace(/\+/g, "%20");
+
   // query is the query string (e.g. d.to/github?utm_source=twitter -> ?utm_source=twitter)
   const searchParams = req.nextUrl.searchParams;
 

@@ -1,3 +1,4 @@
+import { isUpiPaymentUrl } from "@/lib/links/upi-payment";
 import { recordClick as recordClickJob } from "@/lib/tinybird";
 import { formatRedisLink } from "@/lib/upstash";
 import {
@@ -271,7 +272,7 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
 
   // for Google click tracker domains (dub.sh, dub.link):
   // if there is a redirection url set, then use it instead of the target
-  if (isGoogleClickTrackerDomain(domain)) {
+  if (isGoogleClickTrackerDomain(domain) && !isUpiPaymentUrl(url)) {
     const redirectionUrl = searchParamsObj[REDIRECTION_QUERY_PARAM];
 
     // if a valid redirection url is present, return it immediately
