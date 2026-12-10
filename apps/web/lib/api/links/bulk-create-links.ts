@@ -44,8 +44,8 @@ export async function bulkCreateLinks({
   );
 
   // Create all links first using createMany
-  await prisma.link.createMany({
-    data: links.map(({ tagId, tagIds, tagNames, webhookIds, ...link }) => {
+  const newLinks = links.map(
+    ({ tagId, tagIds, tagNames, webhookIds, retargeting, ...link }) => {
       const { utm_source, utm_medium, utm_campaign, utm_term, utm_content } =
         getParamsFromURL(link.url);
 
@@ -56,6 +56,7 @@ export async function bulkCreateLinks({
 
       return {
         ...link,
+        pixelDelayMs: retargeting?.pixelIds.length ? retargeting.delayMs : null,
         id: createId({ prefix: "link_" }),
         shortLink: linkConstructorSimple({
           domain: link.domain,
@@ -72,9 +73,30 @@ export async function bulkCreateLinks({
         geo: link.geo || undefined,
         testVariants: link.testVariants || Prisma.DbNull,
       };
-    }),
-    skipDuplicates: true,
-  });
+    },
+  );
+  const attachments = links.flatMap((link, index) =>
+    (link.retargeting?.pixelIds ?? []).map((pixelId) => ({
+      linkId: newLinks[index].id,
+      pixelId,
+    })),
+  );
+  if (attachments.length) {
+    await prisma.$transaction(async (tx) => {
+      await tx.link.createMany({ data: newLinks, skipDuplicates: true });
+      // A duplicate short link must never receive associations intended for a skipped insert.
+      const inserted = await tx.link.findMany({
+        where: { id: { in: newLinks.map((link) => link.id) } },
+        select: { id: true },
+      });
+      const ids = new Set(inserted.map((link) => link.id));
+      await tx.linkPixel.createMany({
+        data: attachments.filter((a) => ids.has(a.linkId)),
+      });
+    });
+  } else {
+    await prisma.link.createMany({ data: newLinks, skipDuplicates: true });
+  }
 
   // Fetch the created links to get their IDs
   let createdLinksData = await prisma.link.findMany({

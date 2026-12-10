@@ -189,6 +189,11 @@ const NAV_AREAS: SidebarNavAreas<SidebarNavData> = {
             href: `/${slug}/settings/logs`,
           },
           {
+            name: "Retargeting pixels",
+            icon: MarketingTarget,
+            href: `/${slug}/settings/pixels`,
+          },
+          {
             name: "Tracking",
             icon: MarketingTarget,
             href: `/${slug}/settings/tracking`,

@@ -1,3 +1,4 @@
+import { pixelRedirect } from "@/lib/pixels/interstitial";
 import { recordClick as recordClickJob } from "@/lib/tinybird";
 import { formatRedisLink } from "@/lib/upstash";
 import {
@@ -480,13 +481,17 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
       );
     }
     return createResponseWithCookies(
-      NextResponse.redirect(finalUrl, {
-        headers: {
+      await pixelRedirect(
+        req,
+        finalUrl,
+        key === "_root" ? 301 : 302,
+        {
           ...DUB_HEADERS,
           ...(!shouldIndex && { "X-Robots-Tag": "googlebot: noindex" }),
         },
-        status: key === "_root" ? 301 : 302,
-      }),
+        cachedLink,
+        isBot,
+      ),
       cookieData,
     );
 
@@ -546,13 +551,17 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
     }
 
     return createResponseWithCookies(
-      NextResponse.redirect(finalUrl, {
-        headers: {
+      await pixelRedirect(
+        req,
+        finalUrl,
+        key === "_root" ? 301 : 302,
+        {
           ...DUB_HEADERS,
           ...(!shouldIndex && { "X-Robots-Tag": "googlebot: noindex" }),
         },
-        status: key === "_root" ? 301 : 302,
-      }),
+        cachedLink,
+        isBot,
+      ),
       cookieData,
     );
 
@@ -576,13 +585,17 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
     );
 
     return createResponseWithCookies(
-      NextResponse.redirect(finalUrl, {
-        headers: {
+      await pixelRedirect(
+        req,
+        finalUrl,
+        key === "_root" ? 301 : 302,
+        {
           ...DUB_HEADERS,
           ...(!shouldIndex && { "X-Robots-Tag": "googlebot: noindex" }),
         },
-        status: key === "_root" ? 301 : 302,
-      }),
+        cachedLink,
+        isBot,
+      ),
       cookieData,
     );
 
@@ -606,13 +619,17 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
     );
 
     return createResponseWithCookies(
-      NextResponse.redirect(finalUrl, {
-        headers: {
+      await pixelRedirect(
+        req,
+        finalUrl,
+        key === "_root" ? 301 : 302,
+        {
           ...DUB_HEADERS,
           ...(!shouldIndex && { "X-Robots-Tag": "googlebot: noindex" }),
         },
-        status: key === "_root" ? 301 : 302,
-      }),
+        cachedLink,
+        isBot,
+      ),
       cookieData,
     );
   }

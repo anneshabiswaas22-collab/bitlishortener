@@ -23,6 +23,7 @@ import { LinkCreatorInfo } from "@/ui/links/link-builder/link-creator-info";
 import { LinkFeatureButtons } from "@/ui/links/link-builder/link-feature-buttons";
 import { LinkPreview } from "@/ui/links/link-builder/link-preview";
 import { OptionsList } from "@/ui/links/link-builder/options-list";
+import { PixelSelector } from "@/ui/links/link-builder/pixel-selector";
 import { QRCodePreview } from "@/ui/links/link-builder/qr-code-preview";
 import { TagSelect } from "@/ui/links/link-builder/tag-select";
 import { useLinkBuilderSubmit } from "@/ui/links/link-builder/use-link-builder-submit";
@@ -214,6 +215,7 @@ function LinkBuilder({ link }: { link: ExpandedLinkProps }) {
         <div className="relative flex min-h-full flex-col px-4 md:px-6">
           <div className="relative mx-auto flex w-full max-w-xl flex-col gap-7 pb-4 pt-10 lg:pb-10">
             <LinkBuilderDestinationUrlInput />
+            <PixelSelector />
 
             <LinkBuilderShortLinkInput />
 

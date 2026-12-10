@@ -1,4 +1,5 @@
 import { qstash } from "@/lib/cron";
+import { pixelWrite } from "@/lib/pixels/relations";
 import { prisma } from "@/lib/prisma";
 import { isNotHostedImage, storage } from "@/lib/storage";
 import { recordLink } from "@/lib/tinybird";
@@ -43,7 +44,7 @@ export async function createLink(link: ProcessedLinkProps) {
   const { utm_source, utm_medium, utm_campaign, utm_term, utm_content } =
     getParamsFromURL(url);
 
-  const { tagId, tagIds, tagNames, webhookIds, ...rest } = link;
+  const { tagId, tagIds, tagNames, webhookIds, retargeting, ...rest } = link;
 
   key = encodeKeyIfCaseSensitive({
     domain: link.domain,
@@ -54,6 +55,7 @@ export async function createLink(link: ProcessedLinkProps) {
     prisma.link.create({
       data: {
         ...rest,
+        ...pixelWrite(retargeting, link.projectId, false),
         id: createId({ prefix: "link_" }),
         key,
         shortLink: linkConstructorSimple({ domain: link.domain, key }),

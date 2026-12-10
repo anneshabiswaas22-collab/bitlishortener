@@ -1,0 +1,29 @@
+enum PixelProvider {
+  META
+  GOOGLE_ADS
+  TIKTOK
+  LINKEDIN
+}
+
+model Pixel {
+  id         String        @id @default(cuid())
+  projectId  String
+  project    Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  provider   PixelProvider
+  externalId String        @db.VarChar(64)
+  name       String        @db.VarChar(80)
+  createdAt  DateTime      @default(now())
+  links      LinkPixel[]
+
+  @@unique([projectId, provider, externalId])
+}
+
+model LinkPixel {
+  linkId  String
+  pixelId String
+  link    Link   @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  pixel   Pixel  @relation(fields: [pixelId], references: [id], onDelete: Cascade)
+
+  @@id([linkId, pixelId])
+  @@index([pixelId])
+}

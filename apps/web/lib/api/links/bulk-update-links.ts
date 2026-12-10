@@ -1,3 +1,4 @@
+import { pixelWrite } from "@/lib/pixels/relations";
 import { prisma } from "@/lib/prisma";
 import { isNotHostedImage, storage } from "@/lib/storage";
 import { bulkUpdateLinksBodySchema } from "@/lib/zod/schemas/links";
@@ -30,6 +31,7 @@ export async function bulkUpdateLinks(
     tagId,
     tagIds,
     tagNames,
+    retargeting,
     webhookIds,
     ...rest
   } = data;
@@ -46,9 +48,11 @@ export async function bulkUpdateLinks(
       prisma.link.update({
         where: {
           id: linkId,
+          projectId: workspaceId,
         },
         data: {
           ...rest,
+          ...pixelWrite(retargeting, workspaceId, true),
           url,
           proxy,
           title: title ? truncate(title, 120) : title,

@@ -70,6 +70,14 @@ jobs:
           pnpm --filter web prisma:generate
           pnpm --filter web exec prisma validate --schema=./prisma/schema
 
+      - name: Test retargeting pixel configuration, editor and redirects
+        working-directory: apps/web
+        run: |
+          pnpm exec vitest run --no-file-parallelism \
+            tests/pixels/config.test.ts \
+            tests/pixels/editor.test.tsx \
+            tests/pixels/redirect.test.ts
+
       - name: Check TypeScript
         run: |
           pnpm --filter @dub/utils check-types

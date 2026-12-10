@@ -1,4 +1,5 @@
 export interface EdgeLinkProps {
+  pixelDelayMs: number | null;
   id: string;
   domain: string;
   key: string;

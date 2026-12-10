@@ -58,6 +58,7 @@ export function useLinkBuilderSubmit({
 
           await mutatePrefix([
             "/api/links",
+            "/api/pixels",
             // if updating root domain link, mutate domains as well
             ...(getValues("key") === "_root" ? ["/api/domains"] : []),
           ]);

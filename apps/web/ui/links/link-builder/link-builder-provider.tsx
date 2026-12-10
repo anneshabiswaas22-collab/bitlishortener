@@ -1,3 +1,4 @@
+import type { PixelSelection } from "@/lib/pixels/config";
 import useWorkspace from "@/lib/swr/use-workspace";
 import { ExpandedLinkProps } from "@/lib/types";
 import { DEFAULT_LINK_PROPS } from "@dub/utils";
@@ -11,7 +12,7 @@ import {
 } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
-export type LinkFormData = ExpandedLinkProps;
+export type LinkFormData = ExpandedLinkProps & { retargeting?: PixelSelection };
 
 export type LinkBuilderProps = {
   props?: ExpandedLinkProps;

@@ -88,6 +88,8 @@ export const POST = withWorkspace(
       },
       data: {
         projectId: newWorkspaceId,
+        pixelDelayMs: null,
+        pixels: { deleteMany: {} },
         // reset all stats, tags, and folder when transferring link
         clicks: 0,
         leads: 0,
