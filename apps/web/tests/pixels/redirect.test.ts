@@ -158,3 +158,34 @@ it("keeps markup out of the continuation URL attribute", async () => {
   });
   expect(await res.text()).toContain("x=%22%3Cscript%3E&amp;y=1");
 });
+
+it("continues to the same destination when the browser blocks a vendor script", async () => {
+  const html = await (await visit()).text();
+  const script = html.match(/<script nonce="[^"]+">([\s\S]*?)<\/script>/)![1];
+  const replace = vi.fn();
+  const schedule = vi.fn();
+  const environment = {
+    setTimeout: schedule,
+    location: { replace },
+    document: {
+      head: {
+        appendChild: () => {
+          throw new Error("script blocked");
+        },
+      },
+      createElement: () => ({}),
+      getElementById: () => ({ href: target }),
+    },
+  };
+  expect(() =>
+    runInNewContext(
+      script,
+      Object.assign(environment, { window: environment }),
+    ),
+  ).toThrow("script blocked");
+  expect(schedule).toHaveBeenCalledTimes(1);
+  const [continueToDestination, delay] = schedule.mock.calls[0];
+  expect(delay).toBe(650);
+  continueToDestination();
+  expect(replace).toHaveBeenCalledWith(target);
+});
