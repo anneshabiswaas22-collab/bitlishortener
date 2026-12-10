@@ -1,5 +1,6 @@
 import { DubApiError } from "@/lib/api/errors";
 import { getDubAdminRole, withWorkspace } from "@/lib/auth";
+import { hasManagedBilling } from "@/lib/billing/catalog";
 import { getFeatureFlags } from "@/lib/edge-config";
 import { stripe } from "@/lib/stripe";
 import { isEligibleForTrial } from "@/lib/stripe/is-eligible-for-trial";
@@ -21,6 +22,21 @@ const upgradePlanSchema = z.object({
 // POST /api/workspaces/[idOrSlug]/billing/upgrade
 export const POST = withWorkspace(
   async ({ req, workspace, session }) => {
+    if (
+      workspace.billingProvider ||
+      (!workspace.disabledAt &&
+        workspace.plan === "free" &&
+        !workspace.stripeId &&
+        hasManagedBilling())
+    ) {
+      return NextResponse.json({
+        url:
+          APP_DOMAIN +
+          "/" +
+          encodeURIComponent(workspace.slug) +
+          "/settings/billing/upgrade",
+      });
+    }
     let { plan, period, tier, baseUrl, onboarding } = upgradePlanSchema.parse(
       await req.json(),
     );

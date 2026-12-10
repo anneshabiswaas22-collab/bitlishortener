@@ -496,10 +496,15 @@ export const withWorkspace = (
           "business extra",
         ].includes(workspace.plan)
           ? "business"
-          : workspace.plan;
+          : workspace.plan === "agency"
+            ? "advanced"
+            : workspace.plan;
 
         // plan checks
-        if (!requiredPlan.includes(normalizedWorkspacePlan)) {
+        if (
+          !requiredPlan.includes(normalizedWorkspacePlan) &&
+          !requiredPlan.includes(workspace.plan)
+        ) {
           throw new DubApiError({
             code: "forbidden",
             message: "Unauthorized: Need higher plan.",

@@ -253,6 +253,7 @@ export const plans = [
   "business plus",
   "business extra",
   "business max",
+  "agency",
   "advanced",
   "enterprise",
 ] as const;

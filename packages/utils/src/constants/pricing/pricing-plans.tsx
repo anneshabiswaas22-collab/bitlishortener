@@ -489,6 +489,8 @@ export const getPlanDetails = ({
   plan: string;
   planTier?: number;
 }) => {
+  if (plan.toLowerCase() === "agency")
+    return { ...ADVANCED_PLAN, name: "Agency", tiers: undefined };
   const planDetails = PLANS.find(
     // to account for old Business plans (e.g. "Business Plus")
     (p) => p.name.toLowerCase() === plan.split(" ")[0].toLowerCase(),
@@ -500,7 +502,9 @@ export const getPlanDetails = ({
 export const getNextPlan = (plan?: string | null) => {
   if (!plan) return PRO_PLAN;
   // to account for old Business plans (e.g. "Business Plus")
-  const currentPlan = plan.toLowerCase().split(" ")[0];
+  const currentPlan = (plan === "agency" ? "advanced" : plan)
+    .toLowerCase()
+    .split(" ")[0];
   return PLANS[
     Math.min(
       // returns the next plan, or the last plan if the current plan is the last plan
@@ -522,10 +526,14 @@ export const isDowngradePlan = ({
   newTier?: number;
 }) => {
   const currentPlanIndex = PLANS.findIndex(
-    (p) => p.name.toLowerCase() === currentPlan.toLowerCase(),
+    (p) =>
+      p.name.toLowerCase() ===
+      (currentPlan === "agency" ? "advanced" : currentPlan.toLowerCase()),
   );
   const newPlanIndex = PLANS.findIndex(
-    (p) => p.name.toLowerCase() === newPlan.toLowerCase(),
+    (p) =>
+      p.name.toLowerCase() ===
+      (newPlan === "agency" ? "advanced" : newPlan.toLowerCase()),
   );
   return (
     currentPlanIndex > newPlanIndex ||

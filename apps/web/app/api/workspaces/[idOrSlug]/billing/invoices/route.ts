@@ -1,4 +1,5 @@
 import { withWorkspace } from "@/lib/auth";
+import { gateways } from "@/lib/billing/providers";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { InvoiceSchema } from "@/lib/zod/schemas/invoices";
@@ -20,6 +21,33 @@ export const GET = withWorkspace(
     const { type, stripeStatus } = querySchema.parse(searchParams);
 
     if (type === "subscription") {
+      if (workspace.billingProvider) {
+        const contracts = await prisma.billingContract.findMany({
+          where: { workspaceId: workspace.id, externalId: { not: null } },
+        });
+        const rows = (
+          await Promise.all(
+            contracts.map(async (c) =>
+              (await gateways[c.provider].invoices(c.externalId!)).map((i) => ({
+                ...i,
+                pdfUrl:
+                  c.provider === "paddle" && i.stripeStatus === "paid"
+                    ? "/api/workspaces/" +
+                      encodeURIComponent(workspace.slug) +
+                      "/billing/paddle-invoice/" +
+                      encodeURIComponent(i.id)
+                    : i.pdfUrl,
+              })),
+            ),
+          )
+        )
+          .flat()
+          .filter((i) => !stripeStatus || i.stripeStatus === stripeStatus)
+          .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+        return NextResponse.json(z.array(InvoiceSchema).parse(rows), {
+          headers: { "Cache-Control": "private, no-store" },
+        });
+      }
       if (!workspace.stripeId) {
         return NextResponse.json([]);
       }
@@ -57,6 +85,7 @@ const getSubscriptionInvoices = async (
     return invoices.data.map((invoice) => ({
       id: invoice.id,
       total: invoice.total ?? invoice.amount_due,
+      currency: invoice.currency,
       stripeStatus: invoice.status,
       createdAt: new Date(invoice.created * 1000),
       description: "Dub subscription",

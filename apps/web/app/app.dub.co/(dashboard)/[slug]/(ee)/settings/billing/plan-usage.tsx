@@ -47,7 +47,7 @@ import { ComponentProps, CSSProperties, ReactNode, useMemo } from "react";
 import { toast } from "sonner";
 import { UsageChart } from "./usage-chart";
 
-export default function PlanUsage() {
+export default function PlanUsage({ managed = false }: { managed?: boolean }) {
   const {
     id: workspaceId,
     slug,
@@ -261,91 +261,93 @@ export default function PlanUsage() {
               </p>
             )}
           </div>
-          <div className="flex items-center gap-2">
-            {plan !== "enterprise" &&
-              (plan === "free" ? (
-                <Link href={`/${slug}/settings/billing/upgrade`}>
-                  <Button text="Upgrade" variant="primary" className="h-9" />
-                </Link>
-              ) : isWorkspaceBillingTrialActive(trialEndsAt) ? (
-                <DynamicTooltipWrapper
-                  tooltipProps={
-                    managePlanError ? { content: managePlanError } : undefined
-                  }
-                >
-                  <Button
-                    text="Start paid plan"
-                    variant="primary"
-                    className="h-9"
-                    disabled={Boolean(managePlanError)}
-                    onClick={() => setShowStartPaidPlanModal(true)}
-                    data-testid={testIds.billing.startPaidPlan}
-                  />
-                </DynamicTooltipWrapper>
-              ) : showPendingCancellation ? (
-                <DynamicTooltipWrapper
-                  tooltipProps={
-                    managePlanError ? { content: managePlanError } : undefined
-                  }
-                >
-                  <Button
-                    text="Resume subscription"
-                    variant="primary"
-                    className="h-9"
-                    disabled={Boolean(managePlanError)}
-                    onClick={() => setShowResubscribeModal(true)}
-                  />
-                </DynamicTooltipWrapper>
-              ) : (
-                <DynamicTooltipWrapper
-                  tooltipProps={
-                    managePlanError ? { content: managePlanError } : undefined
-                  }
-                >
-                  {managePlanError ? (
+          {!managed && (
+            <div className="flex items-center gap-2">
+              {plan !== "enterprise" &&
+                (plan === "free" ? (
+                  <Link href={`/${slug}/settings/billing/upgrade`}>
+                    <Button text="Upgrade" variant="primary" className="h-9" />
+                  </Link>
+                ) : isWorkspaceBillingTrialActive(trialEndsAt) ? (
+                  <DynamicTooltipWrapper
+                    tooltipProps={
+                      managePlanError ? { content: managePlanError } : undefined
+                    }
+                  >
                     <Button
-                      text="Manage plan"
+                      text="Start paid plan"
                       variant="primary"
                       className="h-9"
-                      disabled
+                      disabled={Boolean(managePlanError)}
+                      onClick={() => setShowStartPaidPlanModal(true)}
+                      data-testid={testIds.billing.startPaidPlan}
                     />
-                  ) : (
-                    <Link href={`/${slug}/settings/billing/upgrade`}>
+                  </DynamicTooltipWrapper>
+                ) : showPendingCancellation ? (
+                  <DynamicTooltipWrapper
+                    tooltipProps={
+                      managePlanError ? { content: managePlanError } : undefined
+                    }
+                  >
+                    <Button
+                      text="Resume subscription"
+                      variant="primary"
+                      className="h-9"
+                      disabled={Boolean(managePlanError)}
+                      onClick={() => setShowResubscribeModal(true)}
+                    />
+                  </DynamicTooltipWrapper>
+                ) : (
+                  <DynamicTooltipWrapper
+                    tooltipProps={
+                      managePlanError ? { content: managePlanError } : undefined
+                    }
+                  >
+                    {managePlanError ? (
                       <Button
                         text="Manage plan"
                         variant="primary"
                         className="h-9"
+                        disabled
                       />
-                    </Link>
-                  )}
-                </DynamicTooltipWrapper>
-              ))}
+                    ) : (
+                      <Link href={`/${slug}/settings/billing/upgrade`}>
+                        <Button
+                          text="Manage plan"
+                          variant="primary"
+                          className="h-9"
+                        />
+                      </Link>
+                    )}
+                  </DynamicTooltipWrapper>
+                ))}
 
-            <Link
-              href={
-                isWorkspaceBillingTrialActive(trialEndsAt)
-                  ? `/${slug}/settings/billing/upgrade`
-                  : `/${slug}/settings/billing/invoices`
-              }
-            >
-              <Button
-                text={
+              <Link
+                href={
                   isWorkspaceBillingTrialActive(trialEndsAt)
-                    ? "View plans"
-                    : "View invoices"
+                    ? `/${slug}/settings/billing/upgrade`
+                    : `/${slug}/settings/billing/invoices`
                 }
-                variant="secondary"
-                className="h-9"
-                data-testid={
-                  isWorkspaceBillingTrialActive(trialEndsAt)
-                    ? testIds.billing.viewPlans
-                    : undefined
-                }
-              />
-            </Link>
+              >
+                <Button
+                  text={
+                    isWorkspaceBillingTrialActive(trialEndsAt)
+                      ? "View plans"
+                      : "View invoices"
+                  }
+                  variant="secondary"
+                  className="h-9"
+                  data-testid={
+                    isWorkspaceBillingTrialActive(trialEndsAt)
+                      ? testIds.billing.viewPlans
+                      : undefined
+                  }
+                />
+              </Link>
 
-            {stripeId && plan !== "free" && <SubscriptionMenu />}
-          </div>
+              {stripeId && plan !== "free" && <SubscriptionMenu />}
+            </div>
+          )}
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)] divide-y divide-neutral-200 border-t border-neutral-200">
           <div>

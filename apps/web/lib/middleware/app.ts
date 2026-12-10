@@ -14,6 +14,7 @@ import { parse } from "./utils/parse";
 import { WorkspacesMiddleware } from "./workspaces";
 
 const isPublicPath = (path: string) =>
+  path === "/billing/paddle" ||
   ["/share/", "/deeplink/", "/unsubscribe/", "/auth/reset-password/"].some(
     (p) => path.startsWith(p),
   );

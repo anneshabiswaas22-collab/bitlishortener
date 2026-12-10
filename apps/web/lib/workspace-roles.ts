@@ -55,7 +55,8 @@ export function isRoleAvailableForPlan({
   }
 
   return ROLE_PLAN_REQUIREMENTS[role].some(
-    (availablePlan) => plan === availablePlan,
+    (availablePlan) =>
+      (plan === "agency" ? "advanced" : plan) === availablePlan,
   );
 }
 
