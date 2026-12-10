@@ -1,4 +1,5 @@
 import { ErrorCode } from "@/lib/api/error-codes";
+import { selectionSchema } from "@/lib/pixels/config";
 import { urlPathHasRelativeSegments } from "@/lib/storage/assert-safe-storage-key";
 import { DUB_FOUNDING_DATE, formatDate, validDomainRegex } from "@dub/utils";
 import * as z from "zod/v4";
@@ -510,6 +511,11 @@ export const createLinkBodySchema = z.object({
       "Deprecated: Use `tagIds` instead. The unique ID of the tag assigned to the short link.",
     )
     .meta({ deprecated: true }),
+  retargeting: selectionSchema
+    .optional()
+    .describe(
+      "Selected workspace pixels and redirect delay in milliseconds. Send an empty pixelIds list to detach all pixels.",
+    ),
   webhookIds: z
     .array(z.string())
     .nullish()

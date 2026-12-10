@@ -1,4 +1,5 @@
 import { getOwnedLinkImageKey } from "@/lib/api/links/get-owned-link-image-key";
+import { pixelWrite } from "@/lib/pixels/relations";
 import { prisma } from "@/lib/prisma";
 import { isNotHostedImage, storage } from "@/lib/storage";
 import { recordLink } from "@/lib/tinybird";
@@ -61,6 +62,7 @@ export async function updateLink({
     tagId,
     tagIds,
     tagNames,
+    retargeting,
     webhookIds,
     testVariants,
     testStartedAt,
@@ -82,9 +84,11 @@ export async function updateLink({
   const response = await prisma.link.update({
     where: {
       id,
+      ...(retargeting && { projectId: updatedLink.projectId }),
     },
     data: {
       ...rest,
+      ...pixelWrite(retargeting, updatedLink.projectId, true),
       key,
       shortLink: linkConstructorSimple({
         domain: updatedLink.domain,

@@ -28,6 +28,9 @@ model Link {
   linkRetentionCleanupDisabledAt DateTime? // When link retention cleanup (see domain.linkRetentionDays) was explicitly disabled
   doIndex                        Boolean   @default(false) // we don't index short links by default
 
+  pixelDelayMs Int? // null for links without retargeting
+  pixels       LinkPixel[]
+
   // Custom device targeting
   ios     String? @db.Text // custom link for iOS devices
   android String? @db.Text // custom link for Android devices

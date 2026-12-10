@@ -1,4 +1,5 @@
 import { verifyFolderAccess } from "@/lib/folder/permissions";
+import { getPixelLimit } from "@/lib/plan-capabilities";
 import { checkIfUserExists, getRandomKey } from "@/lib/planetscale";
 import { prisma } from "@/lib/prisma";
 import { isNotHostedImage } from "@/lib/storage";
@@ -110,6 +111,31 @@ export async function processLink<T extends Record<string, any>>({
       error: "Missing destination URL",
       code: "bad_request",
     };
+  }
+
+  if (payload.retargeting?.pixelIds.length) {
+    const ids = payload.retargeting.pixelIds;
+    const limit = getPixelLimit(workspace?.plan);
+    if (!workspace || ids.length > limit)
+      return {
+        link: payload,
+        code: "forbidden",
+        error: limit
+          ? "Too many selected pixels for this plan."
+          : "Upgrade to Pro to attach retargeting pixels.",
+      };
+    const allowed = await prisma.pixel.findMany({
+      where: { projectId: workspace.id },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      take: limit,
+      select: { id: true },
+    });
+    if (!ids.every((id) => allowed.some((p) => p.id === id)))
+      return {
+        link: payload,
+        code: "unprocessable_entity",
+        error: "Select active pixels from this workspace.",
+      };
   }
 
   const domains = workspace

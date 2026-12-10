@@ -62,6 +62,7 @@ export async function POST(req: Request) {
           },
           data: {
             projectId: newWorkspaceId,
+            pixelDelayMs: null,
             // reset all stats and folder
             clicks: 0,
             leads: 0,
@@ -75,13 +76,23 @@ export async function POST(req: Request) {
           },
         }),
 
+        prisma.linkPixel.deleteMany({
+          where: {
+            linkId: { in: linkIds },
+            pixel: { projectId: currentWorkspaceId },
+          },
+        }),
         prisma.linkTag.deleteMany({
           where: { linkId: { in: linkIds } },
         }),
 
         // Update links in redis
         linkCache.mset(
-          links.map((link) => ({ ...link, projectId: newWorkspaceId })),
+          links.map((link) => ({
+            ...link,
+            projectId: newWorkspaceId,
+            pixelDelayMs: null,
+          })),
         ),
 
         // Remove the webhooks associated with the links

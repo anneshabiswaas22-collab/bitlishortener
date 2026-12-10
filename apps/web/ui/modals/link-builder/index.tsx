@@ -22,6 +22,7 @@ import {
 import { LinkFeatureButtons } from "@/ui/links/link-builder/link-feature-buttons";
 import { LinkPreview } from "@/ui/links/link-builder/link-preview";
 import { OptionsList } from "@/ui/links/link-builder/options-list";
+import { PixelSelector } from "@/ui/links/link-builder/pixel-selector";
 import { QRCodePreview } from "@/ui/links/link-builder/qr-code-preview";
 import { TagSelect } from "@/ui/links/link-builder/tag-select";
 import { useLinkBuilderSubmit } from "@/ui/links/link-builder/use-link-builder-submit";
@@ -200,6 +201,7 @@ function LinkBuilderInner({
             <div className="scrollbar-hide px-6 md:overflow-auto">
               <div className="flex min-h-full flex-col gap-6 py-4">
                 <LinkBuilderDestinationUrlInput />
+                <PixelSelector />
 
                 <LinkBuilderShortLinkInput />
 

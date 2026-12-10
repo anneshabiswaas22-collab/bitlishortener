@@ -42,6 +42,7 @@ export function formatRedisLink(link: ExpandedLink): RedisLinkProps {
     ...(ios && { ios }),
     ...(android && { android }),
     ...(geo && { geo: geo as object }),
+    ...(link.pixelDelayMs != null && { hasPixels: true }),
     ...(projectId && { projectId }), // projectId can be undefined for anonymous links
     ...(doIndex && { doIndex: true }),
     ...(webhookIds.length > 0 && { webhookIds }),

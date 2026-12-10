@@ -28,6 +28,7 @@ export const transformLink = (
     webhooks,
     dashboard,
     // hide undocumented fields from the API response for now
+    pixelDelayMs,
     lastLeadAt,
     lastConversionAt,
     ...rest

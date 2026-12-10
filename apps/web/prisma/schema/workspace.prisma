@@ -12,6 +12,7 @@ enum StripeConnectMode {
 }
 
 model Project {
+  pixels Pixel[]
   id         String  @id
   name       String
   slug       String  @unique

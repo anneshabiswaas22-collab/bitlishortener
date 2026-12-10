@@ -65,7 +65,7 @@ import {
 import { workspacePreferencesSchema } from "./zod/schemas/workspace-preferences";
 import { workspaceUserSchema } from "./zod/schemas/workspaces";
 
-export type LinkProps = Omit<Link, "saleAmount"> & {
+export type LinkProps = Omit<Link, "saleAmount" | "pixelDelayMs"> & {
   saleAmount: number;
 };
 
@@ -91,6 +91,7 @@ export interface QRLinkProps {
 }
 
 export interface RedisLinkProps {
+  hasPixels?: boolean;
   id: string;
   url?: string;
   trackConversion?: boolean;
