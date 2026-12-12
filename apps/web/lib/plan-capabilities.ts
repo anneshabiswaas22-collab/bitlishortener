@@ -8,6 +8,7 @@ export const getPlanCapabilities = (
     canAddFolder: !!plan && !["free"].includes(plan),
     canManageFolderPermissions: !!plan && !["free", "pro"].includes(plan), // default access level is write
     canManageCustomers: !!plan && !["free", "pro"].includes(plan),
+    canPublishBioPages: !!plan && bioPagePlans.includes(plan),
     canCreateWebhooks: !!plan && !["free", "pro"].includes(plan),
     canTrackConversions: !!plan && !["free", "pro"].includes(plan),
     canInstallAdvancedIntegrations:
@@ -15,3 +16,14 @@ export const getPlanCapabilities = (
     canRequestSlackSupportInvite: !!plan && ["enterprise"].includes(plan),
   };
 };
+
+export const bioPagePlans = [
+  "pro",
+  "business",
+  "business plus",
+  "business max",
+  "business extra",
+  "advanced",
+  "agency",
+  "enterprise",
+];

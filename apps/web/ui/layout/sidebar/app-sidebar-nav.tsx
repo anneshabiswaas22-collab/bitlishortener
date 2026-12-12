@@ -85,6 +85,11 @@ const NAV_AREAS: SidebarNavAreas<SidebarNavData> = {
             },
           },
           {
+            name: "Link in bio",
+            icon: StackY3,
+            href: `/${slug}/links/bio`,
+          },
+          {
             name: "Domains",
             icon: Globe,
             href: `/${slug}/links/domains`,

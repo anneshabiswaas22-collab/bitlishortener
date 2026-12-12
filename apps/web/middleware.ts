@@ -1,4 +1,5 @@
 import { logger } from "@/lib/axiom/server";
+import { bioRoute } from "@/lib/bio/handle";
 import { transformMiddlewareRequest } from "@axiomhq/nextjs";
 import { API_HOSTNAMES, DEFAULT_REDIRECTS, isValidUrl } from "@dub/utils";
 import { isAppHostname } from "@dub/utils/src/constants";
@@ -39,6 +40,13 @@ export default async function middleware(req: NextRequest, ev: NextFetchEvent) {
   // for api.dub.co
   if (API_HOSTNAMES.has(domain)) {
     return ApiMiddleware(req);
+  }
+
+  const bioPath = bioRoute(fullKey);
+  if (bioPath) {
+    const target = req.nextUrl.clone();
+    target.pathname = bioPath;
+    return NextResponse.rewrite(target);
   }
 
   // for public stats pages (e.g. d.to/stats/try -> rewrite to [/domain]/[key]/stats)

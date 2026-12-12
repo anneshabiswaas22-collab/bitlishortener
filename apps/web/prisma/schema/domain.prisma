@@ -20,6 +20,7 @@ model Domain {
   projectId        String?
   project          Project?          @relation(fields: [projectId], references: [id], onDelete: Cascade)
   links            Link[]
+  bioPages         BioPage[]
   registeredDomain RegisteredDomain?
 
   @@index(projectId)
