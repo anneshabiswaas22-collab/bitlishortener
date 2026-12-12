@@ -84,6 +84,7 @@ model Project {
   dashboards            Dashboard[]
   utmTemplates          UtmTemplate[]
   yearInReviews         YearInReview[]
+  bioPages              BioPage[]
 
   @@unique([stripeConnectId, stripeConnectMode])
   @@index(usageLastChecked(sort: Asc))

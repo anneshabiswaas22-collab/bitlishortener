@@ -1,0 +1,58 @@
+model BioPage {
+  id        String   @id @default(cuid())
+  projectId String
+  domainId  String?
+  handle    String   @db.VarChar(40)
+  name      String   @db.VarChar(80)
+  bio       String   @db.VarChar(280)
+  theme     String
+  rounded   Boolean  @default(true)
+  published Boolean  @default(false)
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  domain  Domain?    @relation(fields: [domainId], references: [id], onDelete: SetNull)
+  blocks  BioBlock[]
+  leads   BioLead[]
+
+  @@unique([projectId, domainId, handle])
+  @@index([domainId, handle])
+}
+
+enum BioBlockType {
+  LINK
+  SOCIAL
+  HEADER
+  LEAD
+}
+
+model BioBlock {
+  id       String       @id @default(cuid())
+  pageId   String
+  type     BioBlockType
+  position Int
+  title    String       @db.VarChar(100)
+  url      String?      @db.Text
+  clicks   Int          @default(0)
+
+  page BioPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([pageId, position])
+}
+
+// Keep the original form label and signups even when an editor removes the form.
+model BioLead {
+  id         String   @id @default(cuid())
+  pageId     String
+  blockId    String
+  blockLabel String   @db.VarChar(100)
+  email      String   @db.VarChar(254)
+  createdAt  DateTime @default(now())
+
+  page BioPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([blockId, email])
+  @@index([pageId, createdAt])
+}
