@@ -7,6 +7,7 @@ import {
   POST as command,
   GET as summary,
 } from "../../app/api/workspaces/[idOrSlug]/billing/subscription/route";
+import { deleteWorkspace } from "../../lib/api/workspaces/delete-workspace";
 import { gateways } from "../../lib/billing/providers";
 import { prisma } from "../../lib/prisma";
 import { envelope, secret } from "./fixtures";
@@ -16,6 +17,13 @@ vi.hoisted(() => {
     process.env.DATABASE_URL = process.env.BILLING_TEST_DATABASE_URL;
 });
 vi.mock("server-only", () => ({}));
+vi.mock("../../lib/api/billing/recompute-workspace-usage", () => ({
+  recomputeWorkspaceUsage: vi.fn(async () => ({ linksUsage: 37, usage: 95 })),
+}));
+vi.mock("../../lib/cron", () => ({
+  qstash: { publishJSON: vi.fn().mockResolvedValue({}) },
+}));
+vi.mock("../../lib/storage", () => ({ storage: { delete: vi.fn() } }));
 vi.mock("../../lib/auth", () => ({
   withWorkspace:
     (handler, opts) =>
@@ -184,7 +192,7 @@ describe.skipIf(!process.env.BILLING_TEST_DATABASE_URL)(
         await run({ action: "change", plan: "agency", period: "yearly" });
         expect(await workspace()).toMatchObject({
           plan: "agency",
-          linksLimit: 50000,
+          linksLimit: 600000,
           usersLimit: 20,
           planPeriod: "yearly",
         });
@@ -252,6 +260,100 @@ describe.skipIf(!process.env.BILLING_TEST_DATABASE_URL)(
       expect(
         (await run({ action: "cancel" }, ["workspaces.read"])).status,
       ).toBe(403);
+    });
+    it("keeps confirmed quotas during a scheduled Razorpay change and suppresses repeat requests", async () => {
+      const { state } = fixture("razorpay");
+      await start("razorpay");
+      const c = await contract();
+      await send("razorpay", c.id, "activate");
+      const change = vi.mocked(gateways.razorpay.change).mockResolvedValue();
+      const edit = { action: "change", plan: "agency", period: "yearly" };
+      await run(edit);
+      await run(edit);
+      expect(change).toHaveBeenCalledTimes(1);
+      expect(await workspace()).toMatchObject({ plan: "pro", usersLimit: 3 });
+      expect((await contract()).pendingPrice).toBe("p2");
+      state.price = "p2";
+      await send("razorpay", c.id, "nextcycle");
+      expect(await workspace()).toMatchObject({
+        plan: "agency",
+        usersLimit: 20,
+      });
+      expect((await contract()).pendingPrice).toBeNull();
+    });
+    it("revokes and restores quotas from the current provider snapshot on payment failure and recovery", async () => {
+      const { state } = fixture("paddle");
+      await start("paddle");
+      const c = await contract();
+      await send("paddle", c.id, "active");
+      state.status = "past_due";
+      await send("paddle", c.id, "failed");
+      expect(await workspace()).toMatchObject({
+        plan: "free",
+        linksLimit: 25,
+        billingStatus: "past_due",
+      });
+      state.status = "active";
+      await send("paddle", c.id, "recovered");
+      expect(await workspace()).toMatchObject({
+        plan: "pro",
+        linksLimit: 1000,
+        paymentFailedAt: null,
+      });
+    });
+    it("keeps the workspace accessible if cancellation fails during deletion and prevents renewed billing after retry", async () => {
+      fixture("stripe");
+      await start("stripe");
+      const c = await contract();
+      await send("stripe", c.id, "active");
+      vi.mocked(gateways.stripe.cancel).mockRejectedValueOnce(
+        new Error("provider unavailable"),
+      );
+      await expect(deleteWorkspace(await workspace())).rejects.toThrow(
+        "provider unavailable",
+      );
+      expect((await workspace()).disabledAt).toBeNull();
+      expect((await contract()).status).toBe("active");
+      await deleteWorkspace(await workspace());
+      expect((await workspace()).disabledAt).toBeTruthy();
+      expect((await workspace()).subscriptionCanceledAt).toBeTruthy();
+      expect(
+        await prisma.billingContract.count({
+          where: { currentWorkspaceId: id },
+        }),
+      ).toBe(0);
+      await expect(start("stripe")).rejects.toMatchObject({ code: "conflict" });
+    });
+    it("uses annual quotas, recomputes monthly usage and disables paid capabilities on downgrade", async () => {
+      fixture("stripe");
+      await start("stripe");
+      const c = await contract();
+      await send("stripe", c.id, "activated");
+      await run({ action: "change", plan: "agency", period: "yearly" });
+      expect(await workspace()).toMatchObject({
+        linksLimit: 600000,
+        usageLimit: 12000000,
+        usersLimit: 20,
+      });
+      await prisma.project.update({
+        where: { id },
+        data: {
+          linksUsage: 16000,
+          usage: 400000,
+          webhookEnabled: true,
+          conversionEnabled: true,
+        },
+      });
+      await run({ action: "change", plan: "pro", period: "monthly" });
+      expect(await workspace()).toMatchObject({
+        plan: "pro",
+        linksUsage: 37,
+        usage: 95,
+        linksLimit: 1000,
+        usageLimit: 50000,
+        webhookEnabled: false,
+        conversionEnabled: false,
+      });
     });
     it("preserves legacy paid Stripe subscriptions", async () => {
       const { create } = fixture("razorpay");

@@ -35,7 +35,7 @@ Register the following HTTPS endpoints on your deployment. Subscribe to all subs
 | Razorpay | `/api/billing/webhooks/razorpay` | Subscription activation, charge, update, payment pending, halt, pause, resume, completion and cancellation |
 | Paddle   | `/api/billing/webhooks/paddle`   | `transaction.completed`, `transaction.canceled`                                                            |
 
-A signed notification causes the app to read the current subscription from the provider and update the workspace. Active and trialing subscriptions receive the purchased limits. Pending, paused, past-due and ended subscriptions use Free limits. An end-of-period cancellation retains paid access until the provider ends it. No links or members are removed by a downgrade.
+A signed notification causes the app to read the current subscription from the provider and update the workspace. Active subscriptions receive the purchased limits. Trials use the existing trial limits. Pending, paused, past-due and ended subscriptions use Free limits. An end-of-period cancellation retains paid access until the provider ends it. No links or members are removed by a downgrade.
 
 | Tier     | Seats | New links per month |
 | -------- | ----: | ------------------: |
@@ -43,6 +43,8 @@ A signed notification causes the app to read the current subscription from the p
 | Pro      |     3 |               1,000 |
 | Business |    10 |              10,000 |
 | Agency   |    20 |              50,000 |
+
+Yearly subscriptions pool 12 months of links, tracked events and AI usage. Seat limits apply throughout the subscription.
 
 Stripe and Paddle changes can incur an immediate prorated charge. Razorpay plan changes are requested for the next cycle. If a mandate does not support changing plans, schedule cancellation and open the new checkout after the subscription ends. Subscription receipts are available under **Settings → Billing → Invoice history**.
 

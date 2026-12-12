@@ -22,6 +22,7 @@ type Summary = {
     status: string;
     resume: string | null;
     retry: boolean;
+    pendingPlan?: Tier | null;
   } | null;
 };
 const names = {
@@ -51,6 +52,16 @@ export function SubscriptionSettings({
       ? "/api/workspaces/" + encodeURIComponent(slug) + "/billing/subscription"
       : null;
   const { data, error, mutate } = useSWR<Summary>(path, fetcher, {
+    onSuccess(next) {
+      if (
+        workspace.plan &&
+        (workspace.plan !== next.plan ||
+          workspace.planPeriod !== next.period ||
+          workspace.billingStatus !== next.status)
+      ) {
+        void workspace.mutate();
+      }
+    },
     refreshInterval: (data) =>
       data?.current && ["creating", "pending"].includes(data.current.status)
         ? 5000
@@ -180,6 +191,11 @@ export function SubscriptionSettings({
             {data.period ? " · " + label(data.period) : ""}
             {current ? " · " + names[current.provider] : ""}
           </p>
+          {current?.pendingPlan && (
+            <p className="text-sm">
+              Next billing cycle · {label(current.pendingPlan)}
+            </p>
+          )}
           {data.status && (
             <p className="text-sm text-neutral-600">
               {label(data.status.replaceAll("_", " "))}

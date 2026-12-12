@@ -95,7 +95,7 @@ export const razorpayGateway: Gateway = {
     await api(sub(id) + "/cancel", "POST", { cancel_at_cycle_end: 1 });
   },
   async abandon(id) {
-    await api(sub(id) + "/cancel", "POST", { cancel_at_cycle_end: 1 });
+    await api(sub(id) + "/cancel", "POST", { cancel_at_cycle_end: 0 });
   },
   async invoices(id) {
     const items: Invoice[] = [];

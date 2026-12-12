@@ -1,4 +1,5 @@
 import { stripe } from "@/lib/stripe";
+import type Stripe from "stripe";
 import { safeUrl } from "./catalog";
 import { Gateway, Snapshot, fromSeconds } from "./gateway";
 
@@ -75,7 +76,7 @@ export const stripeGateway: Gateway = {
     if (session.status !== "expired") await stripe.checkout.sessions.expire(id);
   },
   async invoices(id) {
-    const list = [];
+    const list: Stripe.Invoice[] = [];
     for await (const invoice of stripe.invoices.list({
       subscription: id,
       limit: 100,

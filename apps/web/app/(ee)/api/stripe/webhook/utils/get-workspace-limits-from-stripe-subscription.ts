@@ -1,4 +1,5 @@
-import { PlanDetails, TRIAL_LIMITS } from "@dub/utils";
+import { limitsForCycle } from "@/lib/plan-capabilities";
+import type { PlanDetails } from "@dub/utils";
 import type Stripe from "stripe";
 import { getPlanPeriodFromStripeSubscription } from "./get-plan-period-from-stripe-subscription";
 
@@ -9,31 +10,9 @@ export function getWorkspaceLimitsFromStripeSubscription({
   planLimits: PlanDetails["limits"];
   subscription: Stripe.Subscription;
 }): PlanDetails["limits"] {
-  if (subscription.status !== "trialing") {
-    const subscriptionPeriod =
-      getPlanPeriodFromStripeSubscription(subscription);
-    return {
-      ...planLimits,
-      ...(subscriptionPeriod === "yearly"
-        ? {
-            clicks: planLimits.clicks * 12,
-            links: planLimits.links * 12,
-            ai: planLimits.ai * 12,
-          }
-        : {}),
-    };
-  }
-
-  return {
-    ...planLimits,
-    links: TRIAL_LIMITS.links,
-    clicks: TRIAL_LIMITS.clicks,
-    users: TRIAL_LIMITS.users,
-    domains: TRIAL_LIMITS.domains,
-    tags: TRIAL_LIMITS.tags,
-    folders: TRIAL_LIMITS.folders,
-    ai: TRIAL_LIMITS.ai,
-    api: TRIAL_LIMITS.api,
-    analyticsApi: TRIAL_LIMITS.analyticsApi,
-  };
+  return limitsForCycle(
+    planLimits,
+    getPlanPeriodFromStripeSubscription(subscription),
+    subscription.status === "trialing",
+  );
 }

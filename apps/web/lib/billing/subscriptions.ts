@@ -1,7 +1,8 @@
-import { billingLimits } from "@/lib/plan-capabilities";
+import { recomputeWorkspaceUsage } from "@/lib/api/billing/recompute-workspace-usage";
+import { billingLimits, getPlanCapabilities } from "@/lib/plan-capabilities";
 import { prisma } from "@/lib/prisma";
 import { APP_DOMAIN } from "@dub/utils";
-import { Prisma } from "@prisma/client";
+import { Prisma, type BillingContract } from "@prisma/client";
 import {
   availableOffers,
   billingConflict,
@@ -112,6 +113,16 @@ export async function reconcile(provider: Provider, notice: Notice) {
   if (!externalId && !reference) return;
   for (let attempt = 0; attempt < 4; attempt++) {
     const contract = await prisma.billingContract.findFirst({
+      include: {
+        workspace: {
+          select: {
+            id: true,
+            billingCycleStart: true,
+            planPeriod: true,
+            webhookEnabled: true,
+          },
+        },
+      },
       where: {
         provider,
         OR: [
@@ -161,6 +172,18 @@ export async function reconcile(provider: Provider, notice: Notice) {
         "Subscription has an unmapped price or missing billing period",
       );
     const plan = paid && offer ? offer.plan : "free";
+    const capabilities = getPlanCapabilities(plan);
+    const resetUsage =
+      contract.workspace.planPeriod === "yearly" &&
+      paid &&
+      offer?.period === "monthly";
+    const usage = resetUsage
+      ? await recomputeWorkspaceUsage({
+          id: contract.workspaceId,
+          billingCycleStart:
+            live?.start?.getUTCDate() ?? contract.workspace.billingCycleStart,
+        })
+      : null;
     const recorded = await prisma
       .$transaction(async (tx) => {
         // Checkout creation and delivery acquire the workspace lock in the same order.
@@ -175,6 +198,10 @@ export async function reconcile(provider: Provider, notice: Notice) {
             revision: { increment: 1 },
             status,
             externalId,
+            ...(status === "ended" ||
+            (contract.pendingPrice && live?.price === contract.pendingPrice)
+              ? { pendingPrice: null }
+              : {}),
             currentWorkspaceId:
               status === "ended" ? null : contract.workspaceId,
             ...(status !== "pending" && { checkoutUrl: null }),
@@ -186,7 +213,12 @@ export async function reconcile(provider: Provider, notice: Notice) {
           data: {
             plan,
             planTier: 1,
-            ...billingLimits(plan),
+            ...billingLimits(plan, offer?.period, status === "trialing"),
+            ...(!capabilities.canCreateWebhooks && { webhookEnabled: false }),
+            ...(!capabilities.canTrackConversions && {
+              conversionEnabled: false,
+            }),
+            ...(usage && { ...usage, aiUsage: 0 }),
             billingProvider: provider,
             billingStatus: status,
             planPeriod: status === "ended" ? null : offer?.period,
@@ -201,6 +233,15 @@ export async function reconcile(provider: Provider, notice: Notice) {
                 : null,
           },
         });
+        if (
+          !capabilities.canCreateWebhooks &&
+          contract.workspace.webhookEnabled
+        ) {
+          await tx.webhook.updateMany({
+            where: { projectId: contract.workspaceId, disabledAt: null },
+            data: { disabledAt: new Date() },
+          });
+        }
         await tx.billingDelivery.create({
           data: { provider, eventId, contractId: contract.id },
         });
@@ -226,11 +267,41 @@ export async function manageSubscription(
   plan?: Tier,
   period?: Period,
 ) {
-  const c = await prisma.billingContract.findUnique({
-    where: { currentWorkspaceId: workspaceId },
+  const token = crypto.randomUUID();
+  const c = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM Project WHERE id = ${workspaceId} FOR UPDATE`;
+    const contract = await tx.billingContract.findUnique({
+      where: { currentWorkspaceId: workspaceId },
+    });
+    if (!contract?.checkoutId)
+      return billingConflict("There is no manageable checkout yet.");
+    if (contract.changeDeadline && contract.changeDeadline > new Date())
+      return billingConflict("A billing change is already in progress.");
+    await tx.billingContract.update({
+      where: { id: contract.id },
+      data: {
+        changeToken: token,
+        changeDeadline: new Date(Date.now() + 10 * 60000),
+      },
+    });
+    return { ...contract, checkoutId: contract.checkoutId };
   });
-  if (!c || !c.checkoutId)
-    return billingConflict("There is no manageable checkout yet.");
+  try {
+    await applyChange(c, action, plan, period);
+  } finally {
+    await prisma.billingContract.updateMany({
+      where: { id: c.id, changeToken: token },
+      data: { changeToken: null, changeDeadline: null },
+    });
+  }
+}
+async function applyChange(
+  c: BillingContract & { checkoutId: string },
+  action: "change" | "cancel" | "abandon",
+  plan?: Tier,
+  period?: Period,
+) {
+  const workspaceId = c.workspaceId;
   const gateway = gateways[c.provider];
   if (action === "abandon") {
     if (c.status !== "pending" || (c.externalId && c.provider !== "razorpay"))
@@ -257,8 +328,19 @@ export async function manageSubscription(
   }
   if (!c.externalId || ["pending", "creating"].includes(c.status))
     return billingConflict("Complete checkout first.");
+  const live = await gateway.snapshot(c.externalId);
+  const cancelRequested =
+    live.cancelAtEnd ||
+    (c.provider === "razorpay" &&
+      !!(
+        await prisma.project.findUniqueOrThrow({
+          where: { id: workspaceId },
+          select: { subscriptionCanceledAt: true },
+        })
+      ).subscriptionCanceledAt);
   if (action === "cancel") {
-    await gateway.cancel(c.externalId);
+    if (!cancelRequested && live.status !== "ended")
+      await gateway.cancel(c.externalId);
     if (c.provider === "razorpay") {
       await prisma.project.updateMany({
         where: {
@@ -275,8 +357,17 @@ export async function manageSubscription(
       (o) => o.plan === plan && o.period === period,
     );
     if (!offer) return billingConflict("The requested plan is unavailable.");
-    await quoteOffer(c.provider, offer);
-    await gateway.change(c.externalId, offer.price);
+    if (cancelRequested || live.status === "ended")
+      return billingConflict("This subscription is ending.");
+    if (live.price !== offer.price && c.pendingPrice !== offer.price) {
+      await quoteOffer(c.provider, offer);
+      await gateway.change(c.externalId, offer.price);
+      if (c.provider === "razorpay")
+        await prisma.billingContract.updateMany({
+          where: { id: c.id, currentWorkspaceId: workspaceId },
+          data: { pendingPrice: offer.price },
+        });
+    }
   }
   await reconcile(c.provider, {
     eventId: crypto.randomUUID(),

@@ -8,12 +8,6 @@ export type Provider = (typeof providers)[number];
 export type Tier = (typeof paidTiers)[number];
 export type Period = (typeof periods)[number];
 export type Offer = { plan: Tier; period: Period; price: string };
-export const providerNames = {
-  stripe: "Stripe",
-  razorpay: "Razorpay",
-  paddle: "Paddle",
-};
-
 const credentials: Record<Provider, string[]> = {
   stripe: ["STRIPE_SECRET_KEY", "BILLING_STRIPE_WEBHOOK_SECRET"],
   razorpay: [

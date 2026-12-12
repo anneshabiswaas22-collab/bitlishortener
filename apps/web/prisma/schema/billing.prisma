@@ -16,6 +16,9 @@ model BillingContract {
   checkoutUrl        String?        @db.Text
   externalId         String?
   status             String         @default("creating")
+  changeToken        String?
+  changeDeadline     DateTime?
+  pendingPrice       String?
   revision           Int            @default(0)
   createdAt          DateTime       @default(now())
   events             BillingDelivery[]

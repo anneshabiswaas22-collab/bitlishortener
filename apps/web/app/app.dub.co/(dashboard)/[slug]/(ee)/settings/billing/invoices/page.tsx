@@ -85,7 +85,7 @@ const InvoiceCard = ({
   isSubscription?: boolean;
 }) => {
   const formattedTotal = currencyFormatter(invoice.total, {
-    currency: invoice.currency,
+    currency: invoice.currency ?? "USD",
   });
 
   const statusBadge = isSubscription

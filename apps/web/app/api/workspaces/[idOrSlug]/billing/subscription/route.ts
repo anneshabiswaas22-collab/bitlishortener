@@ -74,6 +74,10 @@ export const GET = withWorkspace(
           ? {
               provider: current.provider,
               status: current.status,
+              pendingPlan:
+                availableOffers(current.provider).find(
+                  (o) => o.price === current.pendingPrice,
+                )?.plan ?? null,
               retry:
                 current.status === "creating" &&
                 Date.now() - current.createdAt.getTime() > 120000,

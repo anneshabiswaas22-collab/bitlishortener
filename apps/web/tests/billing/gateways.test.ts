@@ -18,11 +18,11 @@ const input = {
   returnUrl: "https://app.example.test/billing",
 };
 function mockApi(...payloads: unknown[]) {
-  const fetcher = vi.fn(async () => Response.json(payloads.shift() ?? {}));
+  const fetcher = vi.fn(async (_url: string, _options: RequestInit) =>
+    Response.json(payloads.shift() ?? {}),
+  );
   vi.stubGlobal("fetch", fetcher);
-  return vi.mocked(fetch) as typeof fetch & {
-    mock: { calls: [string, RequestInit][] };
-  };
+  return fetcher;
 }
 it("creates a Stripe-hosted recurring checkout with a stable idempotency key", async () => {
   const create = vi
