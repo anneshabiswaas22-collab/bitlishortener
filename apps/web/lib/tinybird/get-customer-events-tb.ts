@@ -3,7 +3,11 @@ import { tb } from "./client";
 
 const pipe = tb.buildPipe({
   pipe: "v2_customer_events",
-  parameters: z.any(), // TODO
+  parameters: z.object({
+    customerId: z.string().min(1),
+    linkIds: z.array(z.string()).optional(),
+    limit: z.number().int().positive().optional(),
+  }),
   data: z.any(), // TODO
 });
 

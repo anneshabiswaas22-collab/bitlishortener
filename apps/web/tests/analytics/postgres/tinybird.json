@@ -1,0 +1,56 @@
+{
+  "count": [
+    {
+      "groupByField": "count",
+      "clicks": 4
+    }
+  ],
+  "timeseries": [
+    {
+      "groupByField": "2026-02-01T00:00:00.000+0000",
+      "clicks": 2
+    },
+    {
+      "groupByField": "2026-02-02T00:00:00.000+0000",
+      "clicks": 0
+    },
+    {
+      "groupByField": "2026-02-03T00:00:00.000+0000",
+      "clicks": 1
+    },
+    {
+      "groupByField": "2026-02-04T00:00:00.000+0000",
+      "clicks": 1
+    }
+  ],
+  "countries": [
+    {
+      "groupByField": "IN",
+      "clicks": 3
+    },
+    {
+      "groupByField": "US",
+      "clicks": 1
+    }
+  ],
+  "devices": [
+    {
+      "groupByField": "Mobile",
+      "clicks": 3
+    },
+    {
+      "groupByField": "Desktop",
+      "clicks": 1
+    }
+  ],
+  "referers": [
+    {
+      "groupByField": "shop.test",
+      "clicks": 3
+    },
+    {
+      "groupByField": "(direct)",
+      "clicks": 1
+    }
+  ]
+}

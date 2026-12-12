@@ -1,4 +1,6 @@
+import { getPlanCapabilities } from "@/lib/plan-capabilities";
 import { getDaysDifference } from "@dub/utils";
+import { startOfQuarter } from "date-fns";
 
 export type DateRangeValidationResult =
   | { valid: true }
@@ -21,14 +23,18 @@ export const validDateRangeForPlan = ({
   start?: Date | null;
   end?: Date | null;
 }): DateRangeValidationResult => {
+  const { canViewYearOfAnalytics, canViewUnlimitedAnalytics } =
+    getPlanCapabilities(plan ?? undefined);
   end = end ?? new Date(Date.now());
   if (interval === "all" && dataAvailableFrom && !start) {
     start = dataAvailableFrom;
   }
 
+  if (interval === "qtd" && !start) start = startOfQuarter(end);
+
   // Free plan users can only get analytics for 30 days
   if (
-    (!plan || plan === "free") &&
+    !canViewYearOfAnalytics &&
     (interval === "90d" ||
       interval === "1y" ||
       interval === "ytd" ||
@@ -43,7 +49,11 @@ export const validDateRangeForPlan = ({
   }
 
   // Pro plan users can only get analytics for 1 year
-  if (plan === "pro" && start && getDaysDifference(start, end) > 366) {
+  if (
+    !canViewUnlimitedAnalytics &&
+    start &&
+    getDaysDifference(start, end) > 366
+  ) {
     return {
       valid: false,
       code: "pro-limit",

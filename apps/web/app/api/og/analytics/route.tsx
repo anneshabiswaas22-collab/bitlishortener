@@ -1,5 +1,4 @@
-import { formatUTCDateTimeClickhouse } from "@/lib/analytics/utils/format-utc-datetime-clickhouse";
-import { getStartEndDates } from "@/lib/analytics/utils/get-start-end-dates";
+import { getAnalytics } from "@/lib/analytics/get-analytics";
 import { prismaEdge } from "@/lib/prisma/edge";
 import {
   GOOGLE_FAVICON_URL,
@@ -84,34 +83,19 @@ export async function GET(req: NextRequest) {
     };
   }
 
-  const { startDate, endDate, granularity } = getStartEndDates({
+  const timeseriesData = await getAnalytics({
+    event: "clicks",
+    groupBy: "timeseries",
     interval: "30d",
-  });
-
-  const timeseriesData = await fetch(
-    `https://api.us-east.tinybird.co/v0/pipes/v3_timeseries.json?${new URLSearchParams(
-      {
-        event: "clicks",
-        ...(workspaceId ? { workspaceId } : {}),
-        ...(folderId ? { folderId } : {}),
-        ...(linkId ? { linkId } : {}),
-        start: formatUTCDateTimeClickhouse(startDate),
-        end: formatUTCDateTimeClickhouse(endDate),
-        granularity,
-      },
-    )}`,
-    {
-      headers: {
-        Authorization: `Bearer ${process.env.TINYBIRD_API_KEY}`,
-      },
-      next: {
-        revalidate: 60, // revalidate every minute
-      },
-    },
-  )
-    .then((res) => res.json())
-    .then((res) => res.data)
-    .catch(() => []);
+    workspaceId: workspaceId ?? undefined,
+    ...(linkId
+      ? { linkId }
+      : folderId
+        ? {
+            folderId: { operator: "IS", sqlOperator: "IN", values: [folderId] },
+          }
+        : {}),
+  }).catch(() => []);
 
   const totalClicks = timeseriesData.reduce(
     (acc, { clicks }) => acc + clicks,
@@ -234,7 +218,7 @@ const Chart = ({ data }) => {
   const height = 370;
 
   // Find the max clicks value for Y-axis scaling
-  const maxClicks = Math.max(...data.map((d) => d.clicks));
+  const maxClicks = Math.max(1, ...data.map((d) => d.clicks));
 
   // Function to convert date to X coordinate
   const scaleX = (index) => (width / (data.length - 1)) * index;

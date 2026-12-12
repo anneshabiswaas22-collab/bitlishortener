@@ -4,6 +4,7 @@ import { DubApiError, handleAndReturnErrorResponse } from "@/lib/api/errors";
 import { assertValidDateRangeForPlan } from "@/lib/api/utils/assert-valid-date-range-for-plan";
 import { exceededLimitError } from "@/lib/exceeded-limit-error";
 import { prisma } from "@/lib/prisma";
+import { tb } from "@/lib/tinybird/client";
 import { redis } from "@/lib/upstash";
 import { parseAnalyticsQuery } from "@/lib/zod/schemas/analytics";
 import { DUB_DEMO_LINKS, DUB_WORKSPACE_ID, getSearchParams } from "@dub/utils";
@@ -163,7 +164,7 @@ export const GET = async (req: Request) => {
     }
 
     // Create cache key based on all parameters that affect the result
-    const cacheKey = `analyticsDashboardCache:${JSON.stringify(parsedParams)}`;
+    const cacheKey = `analyticsDashboardCache:${tb.name}:${workspace?.id ?? "public"}:${JSON.stringify(parsedParams)}`;
 
     // Check if results exist in cache
     const cached = await redis.get(cacheKey);
@@ -184,7 +185,7 @@ export const GET = async (req: Request) => {
     const response = await getAnalytics({
       ...(link ? filterParams : parsedParams),
       // workspaceId can be undefined (for public links that haven't been claimed/synced to a workspace)
-      ...(workspace && { workspaceId: workspace.id }),
+      workspaceId: workspace?.id ?? (demoLink ? DUB_WORKSPACE_ID : undefined),
       ...(folder && { folderId: folder.id }),
       ...(link && { linkId: link.id }),
     });
