@@ -105,8 +105,8 @@ export function BioAnalytics({
               <div className="mb-2 flex items-center justify-between gap-3 text-sm">
                 <span className="min-w-0 break-words">{block.title}</span>
                 <span className="shrink-0 text-neutral-600">
-                  {block.clicks.toLocaleString()}{" "}
-                  {signup ? "signups" : "clicks"}
+                  {block.clicks.toLocaleString()} {signup ? "signup" : "click"}
+                  {block.clicks === 1 ? "" : "s"}
                 </span>
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-neutral-100">

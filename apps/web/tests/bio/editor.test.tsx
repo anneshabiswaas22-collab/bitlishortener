@@ -151,3 +151,17 @@ it("keeps signup totals separate from link clicks and addresses hidden for viewe
   expect(host.textContent).toContain("Newsletter3 signups");
   expect(host.textContent).not.toContain("View signups");
 });
+
+it("labels a single click and signup in the singular", async () => {
+  const single = {
+    ...page,
+    _count: { leads: 1 },
+    blocks: page.blocks.map((block) => ({ ...block, clicks: 1 })),
+  };
+  await act(async () =>
+    root.render(<BioAnalytics page={single} refresh={() => {}} />),
+  );
+  expect(host.textContent).toContain("Offers1 click");
+  expect(host.textContent).toContain("Newsletter1 signup");
+  expect(host.textContent).not.toMatch(/1 (clicks|signups)/);
+});
