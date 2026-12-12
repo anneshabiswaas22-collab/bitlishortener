@@ -16,6 +16,20 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    services:
+      analytics:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: bitli_analytics_test
+          POSTGRES_USER: analytics
+          POSTGRES_PASSWORD: local_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U analytics -d bitli_analytics_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       CI: "true"
       NODE_OPTIONS: "--max-old-space-size=4608"
@@ -69,6 +83,12 @@ jobs:
         run: |
           pnpm --filter web prisma:generate
           pnpm --filter web exec prisma validate --schema=./prisma/schema
+
+      - name: Test analytics providers and dashboard parity
+        working-directory: apps/web
+        env:
+          ANALYTICS_TEST_DATABASE_URL: postgresql://analytics:local_test@127.0.0.1:5432/bitli_analytics_test
+        run: pnpm exec vitest run --no-file-parallelism tests/analytics/postgres
 
       - name: Check TypeScript
         run: |

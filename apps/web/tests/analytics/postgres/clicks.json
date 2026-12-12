@@ -1,0 +1,6 @@
+[
+  {"click_id":"one","timestamp":"2026-02-01T00:00:00.000Z","country":"IN","device":"Mobile","referer":"shop.test"},
+  {"click_id":"two","timestamp":"2026-02-01T13:30:00.000Z","country":"IN","device":"Mobile","referer":"shop.test"},
+  {"click_id":"three","timestamp":"2026-02-03T23:59:59.999Z","country":"US","device":"Desktop","referer":"(direct)"},
+  {"click_id":"four","timestamp":"2026-02-04T11:45:00.000Z","country":"IN","device":"Mobile","referer":"shop.test"}
+]

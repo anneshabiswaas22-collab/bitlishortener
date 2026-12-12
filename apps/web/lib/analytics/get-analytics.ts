@@ -25,7 +25,7 @@ import { getStartEndDates } from "./utils/get-start-end-dates";
 import { withTinybirdTimeout } from "./utils/with-tinybird-timeout";
 
 // Fetch data for /api/analytics
-export const getAnalytics = async (params: AnalyticsFilters) => {
+export const getAnalytics = async (params: AnalyticsFilters, provider = tb) => {
   let {
     event,
     groupBy,
@@ -46,14 +46,16 @@ export const getAnalytics = async (params: AnalyticsFilters) => {
 
   const normalizedLinkId = ensureParsedFilter(linkId);
 
-  // get all-time clicks count if:
+  // Postgres counts its own events, including those not yet reflected in MySQL.
+  // Use the legacy Tinybird shortcut for all-time counts if:
   // 1. linkId is defined
   // 2. type is count
   // 3. interval is all
   // 4. no custom start or end date is provided
   // 5. no other dimensional filters are applied
   if (
-    normalizedLinkId &&
+    provider.name !== "postgres" &&
+    normalizedLinkId?.sqlOperator === "IN" &&
     groupBy === "count" &&
     interval === "all" &&
     !start &&
@@ -96,13 +98,14 @@ export const getAnalytics = async (params: AnalyticsFilters) => {
       country,
     });
 
-  // Create a Tinybird pipe
-  const pipe = tb.buildPipe({
-    pipe: ["count", "timeseries"].includes(groupBy!)
-      ? `v4_${groupBy}`
-      : ["top_folders", "top_link_tags", "top_domains"].includes(groupBy!)
-        ? "v4_group_by_link_metadata"
-        : "v4_group_by",
+  // Both adapters share request validation and dashboard response mapping.
+  const pipe = provider.buildPipe({
+    pipe:
+      groupBy === "count" || groupBy === "timeseries"
+        ? `v4_${groupBy}`
+        : ["top_folders", "top_link_tags", "top_domains"].includes(groupBy!)
+          ? "v4_group_by_link_metadata"
+          : "v4_group_by",
     parameters: analyticsFilterTB,
     data: z.object({
       groupByField: z.string(),
@@ -184,6 +187,7 @@ export const getAnalytics = async (params: AnalyticsFilters) => {
   } else if (groupBy === "top_links") {
     const links = await prisma.link.findMany({
       where: {
+        projectId: workspaceId,
         id: {
           in: response.data.map((item) => item.groupByField),
         },
@@ -228,6 +232,7 @@ export const getAnalytics = async (params: AnalyticsFilters) => {
   } else if (groupBy === "top_link_tags") {
     const tags = await prisma.tag.findMany({
       where: {
+        projectId: workspaceId,
         id: {
           in: response.data.map((item) => item.groupByField),
         },
@@ -248,6 +253,7 @@ export const getAnalytics = async (params: AnalyticsFilters) => {
   } else if (groupBy === "top_folders") {
     const folders = await prisma.folder.findMany({
       where: {
+        projectId: workspaceId,
         id: {
           in: response.data.map((item) => item.groupByField),
         },

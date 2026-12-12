@@ -1,0 +1,11 @@
+.git
+**/node_modules
+**/.env*
+**/*.pem
+**/.turbo
+**/.next
+**/dist
+**/*.tsbuildinfo
+**/.vercel
+**/.pnpm-store
+**/.react-email

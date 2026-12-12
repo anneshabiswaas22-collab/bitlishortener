@@ -31,7 +31,7 @@ BitliShortener is an open-source platform for short links and conversion trackin
 - [Tailwind](https://tailwindcss.com/) – CSS
 - [Prisma](https://www.prisma.io/) – ORM
 - [Upstash](https://upstash.com/) – redis
-- [Tinybird](https://tinybird.com/) – analytics
+- [Tinybird](https://tinybird.com/) or [PostgreSQL](apps/web/ANALYTICS.md) – analytics
 - [PlanetScale](https://planetscale.com/) – database
 - [NextAuth.js](https://next-auth.js.org/) – auth
 - [BoxyHQ](https://boxyhq.com/enterprise-sso) – SAML/SSO
@@ -41,6 +41,8 @@ BitliShortener is an open-source platform for short links and conversion trackin
 - [Vercel](https://vercel.com/) – deployments
 
 ## Self-Hosting
+
+For the optional Postgres analytics backend, see [Compose deployment and migration instructions](apps/web/ANALYTICS.md).
 
 You can self-host BitliShortener for greater control over your data and design. [Read this guide](https://dub.co/docs/self-hosting/guide) to learn more.
 

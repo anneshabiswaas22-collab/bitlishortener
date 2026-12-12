@@ -152,7 +152,10 @@ export const getEvents = async (params: EventsFilters) => {
   const response = await withTinybirdTimeout(pipe(tinybirdParams));
 
   const [linksMap, customersMap] = await Promise.all([
-    getLinksMap(response.data.map((d) => d.link_id)),
+    getLinksMap(
+      response.data.map((d) => d.link_id),
+      workspaceId,
+    ),
     getCustomersMap(
       response.data
         .map((d) => {
@@ -162,6 +165,7 @@ export const getEvents = async (params: EventsFilters) => {
           return null;
         })
         .filter(Boolean) as string[],
+      workspaceId,
     ),
   ]);
 
@@ -242,9 +246,10 @@ export const getEvents = async (params: EventsFilters) => {
   return events;
 };
 
-const getLinksMap = async (linkIds: string[]) => {
+const getLinksMap = async (linkIds: string[], workspaceId?: string) => {
   const links = await prisma.link.findMany({
     where: {
+      projectId: workspaceId,
       id: {
         in: linkIds,
       },
@@ -260,13 +265,14 @@ const getLinksMap = async (linkIds: string[]) => {
   );
 };
 
-const getCustomersMap = async (customerIds: string[]) => {
+const getCustomersMap = async (customerIds: string[], workspaceId?: string) => {
   if (customerIds.length === 0) {
     return {};
   }
 
   const customers = await prisma.customer.findMany({
     where: {
+      projectId: workspaceId,
       id: {
         in: customerIds,
       },

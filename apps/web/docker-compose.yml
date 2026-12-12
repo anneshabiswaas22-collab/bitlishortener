@@ -1,7 +1,77 @@
-# This is meant for local development only. Do not use this in production.
-version: "3.8"
+# The default development stack is local only. See ANALYTICS.md for the optional VPS profile.
 
 services:
+  analytics-db:
+    image: postgres:16-alpine
+    profiles: ["analytics"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: analytics
+      POSTGRES_USER: analytics
+      POSTGRES_PASSWORD: ${ANALYTICS_POSTGRES_PASSWORD:-}
+    ports:
+      - "127.0.0.1:${ANALYTICS_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - analytics-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-U",
+          "analytics",
+          "-d",
+          "analytics",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  analytics-migrate:
+    image: postgres:16-alpine
+    profiles: ["analytics"]
+    depends_on:
+      analytics-db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${ANALYTICS_POSTGRES_PASSWORD:-}
+    volumes:
+      - ./prisma/analytics/postgres.sql:/schema.sql:ro
+    command:
+      [
+        "psql",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-h",
+        "analytics-db",
+        "-U",
+        "analytics",
+        "-d",
+        "analytics",
+        "-f",
+        "/schema.sql",
+      ]
+
+  analytics-web:
+    profiles: ["analytics"]
+    build:
+      context: ../..
+      dockerfile: apps/web/analytics.Dockerfile
+      secrets:
+        - web_env
+    restart: unless-stopped
+    depends_on:
+      analytics-migrate:
+        condition: service_completed_successfully
+    env_file: .env
+    environment:
+      ANALYTICS_PROVIDER: postgres
+      ANALYTICS_DATABASE_URL: postgresql://analytics:${ANALYTICS_POSTGRES_PASSWORD:-}@analytics-db:5432/analytics
+    ports:
+      - "127.0.0.1:8888:8888"
+
   ps-mysql:
     image: mysql:8.0
     restart: always
@@ -42,4 +112,9 @@ services:
       - "8025:8025"
 
 volumes:
+  analytics-data:
   ps-mysql:
+
+secrets:
+  web_env:
+    file: .env

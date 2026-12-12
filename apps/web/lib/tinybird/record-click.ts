@@ -2,12 +2,12 @@ import {
   LOCALHOST_GEO_DATA,
   LOCALHOST_IP,
   capitalize,
-  fetchWithRetry,
   getDomainWithoutWWW,
 } from "@dub/utils";
 import { EU_COUNTRY_CODES } from "@dub/utils/src/constants/countries";
 import { geolocation, ipAddress, waitUntil } from "@vercel/functions";
 import { userAgent } from "next/server";
+import * as z from "zod/v4";
 import { recordClickCache } from "../api/links/record-click-cache";
 import { detectBot } from "../middleware/utils/detect-bot";
 import { detectQr } from "../middleware/utils/detect-qr";
@@ -15,6 +15,19 @@ import { getIdentityHash } from "../middleware/utils/get-identity-hash";
 import { redis } from "../upstash";
 import { publishLinkClickEvent } from "../upstash/redis-streams/link-click-events";
 import { publishWorkspaceClickEvent } from "../upstash/redis-streams/workspace-click-events";
+import { clickEventSchemaTB } from "../zod/schemas/clicks";
+import { tb } from "./client";
+
+const ingestClick = tb.buildIngestEndpoint({
+  datasource: "dub_click_events",
+  wait: true,
+  event: clickEventSchemaTB.extend({
+    identity_hash: z.string(),
+    vercel_region: z.string(),
+    bot: z.boolean(),
+    qr: z.boolean(),
+  }),
+});
 
 /**
  * Recording clicks with geo, ua, referer and timestamp data
@@ -100,21 +113,36 @@ export async function recordClick({
     trigger = "qr";
   }
 
-  // get continent, region & geolocation data
-  // interesting, geolocation().region is Vercel's edge region – NOT the actual region
-  // so we use the x-vercel-ip-country-region to get the actual region
-  const { continent, region } =
-    process.env.VERCEL === "1"
-      ? {
-          continent: req.headers.get("x-vercel-ip-continent"),
-          region: req.headers.get("x-vercel-ip-country-region"),
-        }
-      : LOCALHOST_GEO_DATA;
-
-  const geo =
-    process.env.VERCEL === "1" ? geolocation(req) : LOCALHOST_GEO_DATA;
-
-  const ip = process.env.VERCEL === "1" ? ipAddress(req) : LOCALHOST_IP;
+  const onVercel = process.env.VERCEL === "1";
+  const selfHosted = !onVercel && tb.name === "postgres";
+  // VPS deployments can opt into a country code supplied by their own proxy.
+  // Never attribute every self-hosted visitor to the local development fixture.
+  const proxyCountry =
+    process.env.ANALYTICS_TRUST_COUNTRY_HEADER === "1"
+      ? req.headers.get("x-analytics-country")?.toUpperCase()
+      : undefined;
+  const fallbackGeo = selfHosted
+    ? {
+        continent: "",
+        country:
+          proxyCountry && /^[A-Z]{2}$/.test(proxyCountry)
+            ? proxyCountry
+            : "Unknown",
+        region: "",
+        city: "",
+        latitude: "",
+        longitude: "",
+      }
+    : LOCALHOST_GEO_DATA;
+  // Vercel's geolocation().region is the edge location, not the subdivision.
+  const continent = onVercel
+    ? req.headers.get("x-vercel-ip-continent")
+    : fallbackGeo.continent;
+  const region = onVercel
+    ? req.headers.get("x-vercel-ip-country-region")
+    : fallbackGeo.region;
+  const geo = onVercel ? geolocation(req) : fallbackGeo;
+  const ip = onVercel ? ipAddress(req) : selfHosted ? "" : LOCALHOST_IP;
   const isEuCountry = geo.country && EU_COUNTRY_CODES.includes(geo.country);
 
   const referer = referrer || req.headers.get("referer");
@@ -158,23 +186,14 @@ export async function recordClick({
 
   if (shouldCacheClickId) {
     // cache the click ID and its corresponding click data in Redis for 5 minutes
-    // we're doing this because ingested click events are not available immediately in Tinybird
+    // providers may not have committed the click when the first conversion arrives
     await redis.set(`clickIdCache:${clickId}`, clickData, { ex: 60 * 5 });
   }
 
   waitUntil(
     (async () => {
       const response = await Promise.allSettled([
-        fetchWithRetry(
-          `${process.env.TINYBIRD_API_URL}/v0/events?name=dub_click_events&wait=true`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${process.env.TINYBIRD_API_KEY}`,
-            },
-            body: JSON.stringify(clickData),
-          },
-        ).then((res) => res.json()),
+        ingestClick(clickData),
 
         // cache the recorded click for the corresponding IP address in Redis for 1 hour
         recordClickCache.set({
@@ -200,7 +219,7 @@ export async function recordClick({
           .map((result, index) => {
             if (result.status === "rejected") {
               const operations = [
-                "Tinybird click event ingestion",
+                "Analytics click ingestion",
                 "recordClickCache set",
                 "Click stats stream publish",
                 "Workspace click event publish",
