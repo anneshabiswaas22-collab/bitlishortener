@@ -12,6 +12,7 @@ export const StripeInvoiceStatusSchema = z.enum([
 export const InvoiceSchema = z.object({
   id: z.string(),
   total: z.number(),
+  currency: z.string().optional(),
   status: z.enum(InvoiceStatus).optional(),
   stripeStatus: StripeInvoiceStatusSchema.nullish(), // only for Stripe subscription invoices
   paymentMethod: z.enum(PaymentMethod).nullable().optional(),

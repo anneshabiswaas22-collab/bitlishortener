@@ -1,0 +1,39 @@
+enum BillingGateway {
+  stripe
+  razorpay
+  paddle
+}
+
+model BillingContract {
+  id                 String         @id @default(uuid())
+  workspaceId        String
+  workspace          Project        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  // Only the current contract owns this key. Historical contracts retain their invoices.
+  currentWorkspaceId String?        @unique
+  provider           BillingGateway
+  requestedPrice     String
+  checkoutId         String?
+  checkoutUrl        String?        @db.Text
+  externalId         String?
+  status             String         @default("creating")
+  changeToken        String?
+  changeDeadline     DateTime?
+  pendingPrice       String?
+  revision           Int            @default(0)
+  createdAt          DateTime       @default(now())
+  events             BillingDelivery[]
+
+  @@unique([provider, externalId])
+  @@index([workspaceId])
+}
+
+model BillingDelivery {
+  provider   BillingGateway
+  eventId    String
+  contractId String
+  contract   BillingContract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  createdAt  DateTime        @default(now())
+
+  @@id([provider, eventId])
+  @@index([contractId])
+}

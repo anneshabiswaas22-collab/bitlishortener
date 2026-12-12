@@ -38,7 +38,6 @@ export function UpgradePlanButton({
     slug: workspaceSlug,
     plan: currentPlan,
     planPeriod: currentPlanPeriod,
-    stripeId,
     trialEndsAt,
   } = workspace;
 
@@ -84,8 +83,12 @@ export function UpgradePlanButton({
         throw new Error(body?.error?.message ?? "Failed to start checkout.");
       }
 
-      if (!stripeId || currentPlan === "free") {
-        const data = await res.json();
+      const data = await res.json();
+      if (data.url) {
+        router.push(data.url);
+        return;
+      }
+      if (data.id) {
         const { id: sessionId } = data;
         plausible("Opened Checkout", {
           props: {
@@ -97,8 +100,7 @@ export function UpgradePlanButton({
         const stripe = await getStripe();
         stripe?.redirectToCheckout({ sessionId });
       } else {
-        const { url } = await res.json();
-        router.push(url);
+        throw new Error("The payment provider did not return a checkout.");
       }
     } catch (err) {
       alert(err);

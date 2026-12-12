@@ -19,6 +19,9 @@ model Project {
   inviteCode String? @unique
 
   plan                   String      @default("free")
+  billingProvider          BillingGateway?
+  billingStatus            String?
+  billingContracts         BillingContract[]
   planTier               Int         @default(1)
   planPeriod             PlanPeriod? // monthly, yearly, etc. from Stripe price.recurring.interval
   stripeId               String?     @unique // Stripe subscription ID

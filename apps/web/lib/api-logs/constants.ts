@@ -131,6 +131,7 @@ export const API_LOG_RETENTION_DAYS: Record<PlanProps, number> = {
   "business plus": 60,
   "business extra": 60,
   "business max": 60,
+  agency: 60,
   advanced: 60,
   enterprise: 90,
 };

@@ -27,6 +27,8 @@ export const WorkspaceSchema = z
       .nullable()
       .describe("The invite code of the workspace."),
     plan: planSchema,
+    billingProvider: z.enum(["stripe", "razorpay", "paddle"]).nullish(),
+    billingStatus: z.string().nullish(),
     planTier: z
       .number()
       .describe("The tier of the workspace's plan.")

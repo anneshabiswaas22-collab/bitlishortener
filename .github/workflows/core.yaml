@@ -75,3 +75,7 @@ jobs:
           pnpm --filter @dub/utils check-types
           pnpm --filter @dub/ui check-types
           pnpm --filter web exec tsc --noEmit
+
+      - name: Test billing configuration, checkout adapters and webhook signatures
+        working-directory: apps/web
+        run: pnpm exec vitest run --no-file-parallelism tests/billing/signatures.test.ts tests/billing/gateways.test.ts tests/billing/settings.test.tsx

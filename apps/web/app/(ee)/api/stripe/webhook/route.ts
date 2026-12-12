@@ -45,6 +45,10 @@ export const POST = withAxiom(async (req: Request) => {
     });
   }
 
+  // Managed subscriptions have a dedicated, independently signed webhook destination.
+  const object = event.data.object;
+  if ("metadata" in object && object.metadata?.bitli_contract)
+    return new Response(null, { status: 204 });
   // Ignore unsupported events
   if (!relevantEvents.has(event.type)) {
     return new Response("Unsupported event, skipping...", {

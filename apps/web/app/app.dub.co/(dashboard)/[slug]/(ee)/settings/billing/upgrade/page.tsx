@@ -39,6 +39,7 @@ import { motion } from "motion/react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { CSSProperties, useEffect, useMemo, useState } from "react";
+import { SubscriptionSettings } from "../subscription-settings";
 import { AdjustUsageRow } from "./adjust-usage-row";
 
 const COMPARE_FEATURE_ICONS: Record<
@@ -54,6 +55,10 @@ const COMPARE_FEATURE_ICONS: Record<
 };
 
 export default function WorkspaceBillingUpgradePage() {
+  return <SubscriptionSettings fallback={<LegacyUpgrade />} />;
+}
+
+function LegacyUpgrade() {
   const { searchParams, queryParams } = useRouterStuff();
   const { data: session } = useSession();
   const workspace = useWorkspace();

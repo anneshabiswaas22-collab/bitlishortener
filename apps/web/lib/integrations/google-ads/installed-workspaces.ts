@@ -28,7 +28,7 @@ export const syncGoogleAdsInstalledWorkspaceSet = async () => {
       integrationId: GOOGLE_ADS_INTEGRATION_ID,
       project: {
         plan: {
-          in: ["advanced", "enterprise"],
+          in: ["advanced", "agency", "enterprise"],
         },
       },
     },

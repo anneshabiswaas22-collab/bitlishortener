@@ -23,7 +23,11 @@ export default function WorkspaceInvoices() {
   const { searchParams } = useRouterStuff();
   const invoiceType = resolveInvoiceType(searchParams.get("type"));
 
-  const { data: invoices } = useSWR<InvoiceProps[]>(
+  const {
+    data: invoices,
+    error,
+    mutate,
+  } = useSWR<InvoiceProps[]>(
     slug
       ? `/api/workspaces/${slug}/billing/invoices?type=${invoiceType}`
       : null,
@@ -33,6 +37,15 @@ export default function WorkspaceInvoices() {
   const invoiceTypeLabel =
     INVOICE_TABS.find((tab) => tab.id === invoiceType)?.label ?? "invoice";
 
+  if (error)
+    return (
+      <p role="alert">
+        Invoices could not be loaded.{" "}
+        <button className="underline" onClick={() => mutate()}>
+          Try again
+        </button>
+      </p>
+    );
   return invoices ? (
     invoices.length > 0 ? (
       invoices.map((invoice) => (
@@ -71,7 +84,9 @@ const InvoiceCard = ({
   invoice: InvoiceProps;
   isSubscription?: boolean;
 }) => {
-  const formattedTotal = currencyFormatter(invoice.total);
+  const formattedTotal = currencyFormatter(invoice.total, {
+    currency: invoice.currency ?? "USD",
+  });
 
   const statusBadge = isSubscription
     ? invoice.stripeStatus && (

@@ -9,7 +9,9 @@ export const getRatelimitForPlan = (
   plan: string,
   options?: { trialEndsAt?: Date | null },
 ) => {
-  const currentPlanName = plan.toLowerCase().split(" ")[0]; // to account for old Business plans (e.g. "Business Plus")
+  const currentPlanName = (plan === "agency" ? "advanced" : plan)
+    .toLowerCase()
+    .split(" ")[0]; // to account for old Business plans (e.g. "Business Plus")
   const base =
     PLANS.find((p) => p.name.toLowerCase() === currentPlanName) || FREE_PLAN;
 
