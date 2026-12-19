@@ -15,6 +15,8 @@ export const SlackSettings = (props: InstalledIntegrationInfoProps) => {
             "link.created",
             "link.updated",
             "link.deleted",
+            "link.broken",
+            "link.expiring",
             "link.clicked",
             "lead.created",
             "sale.created",

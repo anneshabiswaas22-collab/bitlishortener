@@ -393,6 +393,12 @@ export const createLinkBodySchema = z.object({
     .string()
     .nullish()
     .describe("The date and time when the short link will expire at."),
+  fallbackOnFailure: z
+    .boolean()
+    .optional()
+    .describe(
+      "Redirect to expiredUrl during a confirmed destination outage. Requires Pro or higher.",
+    ),
   expiredUrl: parseUrlSchema
     .nullish()
     .describe("The URL to redirect to when the short link has expired.")
@@ -613,6 +619,12 @@ export const LinkSchema = z
       .describe(
         "The date and time when the short link will expire in ISO-8601 format.",
       ),
+    fallbackOnFailure: z.boolean().default(false),
+    healthStatus: z
+      .enum(["unknown", "healthy", "broken", "unreachable"])
+      .default("unknown"),
+    lastCheckedAt: z.string().nullable().default(null),
+    lastStatusCode: z.number().int().nullable().default(null),
     expiredUrl: z
       .url()
       .nullable()
@@ -852,6 +864,7 @@ export const linkEventSchema = LinkSchema.extend({
   createdAt: z.coerce.date(),
   updatedAt: z.coerce.date(),
   lastClicked: z.coerce.date().nullable(),
+  lastCheckedAt: z.coerce.date().nullable().default(null),
   expiresAt: z.coerce.date().nullable(),
   disabledAt: z.coerce.date().nullable(),
   testCompletedAt: z.coerce.date().nullable(),

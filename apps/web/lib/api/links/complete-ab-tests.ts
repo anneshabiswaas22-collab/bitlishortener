@@ -1,4 +1,5 @@
 import { getAnalytics } from "@/lib/analytics/get-analytics";
+import { resetDestinationHealth } from "@/lib/api/links/health";
 import { prisma } from "@/lib/prisma";
 import { recordLink } from "@/lib/tinybird";
 import { sendWorkspaceWebhook } from "@/lib/webhook/publish";
@@ -62,6 +63,7 @@ export async function completeABTests(link: Link) {
       id: link.id,
     },
     data: {
+      ...resetDestinationHealth,
       url: winner.url,
     },
     include: {

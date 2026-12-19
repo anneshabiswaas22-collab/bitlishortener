@@ -1,5 +1,9 @@
 import { handleAndReturnErrorResponse } from "@/lib/api/errors";
 import { linkCache } from "@/lib/api/links/cache";
+import {
+  resetDestinationHealth,
+  resetExpiryAlerts,
+} from "@/lib/api/links/health";
 import { qstash } from "@/lib/cron";
 import { verifyQstashSignature } from "@/lib/cron/verify-qstash";
 import { prisma } from "@/lib/prisma";
@@ -62,6 +66,9 @@ export async function POST(req: Request) {
           },
           data: {
             projectId: newWorkspaceId,
+            ...resetDestinationHealth,
+            ...resetExpiryAlerts,
+            fallbackOnFailure: false,
             // reset all stats and folder
             clicks: 0,
             leads: 0,
@@ -81,7 +88,11 @@ export async function POST(req: Request) {
 
         // Update links in redis
         linkCache.mset(
-          links.map((link) => ({ ...link, projectId: newWorkspaceId })),
+          links.map((link) => ({
+            ...link,
+            projectId: newWorkspaceId,
+            fallbackOnFailure: false,
+          })),
         ),
 
         // Remove the webhooks associated with the links

@@ -3,6 +3,7 @@ import { linkEventSchema } from "../zod/schemas/links";
 import { WEBHOOK_TRIGGERS } from "./constants";
 import {
   clickWebhookEventSchema,
+  healthWebhookEventSchema,
   leadWebhookEventSchema,
   saleWebhookEventSchema,
 } from "./schemas";
@@ -17,6 +18,7 @@ export type SaleEventWebhookPayload = z.infer<typeof saleWebhookEventSchema>;
 
 export type WebhookEventPayload =
   | z.infer<typeof linkEventSchema>
+  | z.infer<typeof healthWebhookEventSchema>
   | ClickEventWebhookPayload
   | LeadEventWebhookPayload
   | SaleEventWebhookPayload;

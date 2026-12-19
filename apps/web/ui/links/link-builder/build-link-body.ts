@@ -2,7 +2,16 @@ import { LinkFormData } from "./link-builder-provider";
 
 export function buildLinkBody({ data }: { data: LinkFormData }) {
   // @ts-ignore – exclude extra attributes from `data` object before sending to API
-  const { user, tags, tagId, folderId, ...rest } = data;
+  const {
+    user,
+    tags,
+    tagId,
+    folderId,
+    healthStatus,
+    lastCheckedAt,
+    lastStatusCode,
+    ...rest
+  } = data;
 
   return {
     ...rest,

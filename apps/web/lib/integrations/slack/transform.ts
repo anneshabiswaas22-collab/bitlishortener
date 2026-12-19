@@ -2,7 +2,10 @@ import { isFirstConversion } from "@/lib/analytics/is-first-conversion";
 import { APP_DOMAIN, COUNTRIES } from "@dub/utils";
 import { LinkWebhookEvent } from "dub/models/components";
 import * as z from "zod/v4";
-import { webhookPayloadSchema } from "../../webhook/schemas";
+import {
+  healthWebhookEventSchema,
+  webhookPayloadSchema,
+} from "../../webhook/schemas";
 import type { WebhookTrigger } from "../../webhook/types";
 import {
   ClickEventWebhookPayload,
@@ -224,10 +227,19 @@ const saleCreatedTemplate = ({ data }: { data: SaleEventWebhookPayload }) => {
   };
 };
 
+type HealthEvent = { data: z.infer<typeof healthWebhookEventSchema> };
+function healthMessage(text: string) {
+  return { blocks: [{ type: "section", text: { type: "plain_text", text } }] };
+}
+
 const slackTemplates: Record<WebhookTrigger, any> = {
   "link.created": linkTemplates,
   "link.updated": linkTemplates,
   "link.deleted": linkTemplates,
+  "link.broken": ({ data }: HealthEvent) =>
+    healthMessage(`${data.shortLink} returned HTTP ${data.lastStatusCode}.`),
+  "link.expiring": ({ data }: HealthEvent) =>
+    healthMessage(`${data.shortLink} expires at ${data.expiresAt}.`),
   "link.clicked": linkClickedTemplate,
   "lead.created": leadCreatedTemplate,
   "sale.created": saleCreatedTemplate,

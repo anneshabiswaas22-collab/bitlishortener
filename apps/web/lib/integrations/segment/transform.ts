@@ -19,6 +19,14 @@ export const formatEventForSegment = (
   const { event, data } = payload;
 
   switch (event) {
+    case "link.broken":
+    case "link.expiring":
+      return {
+        event: event === "link.broken" ? "Link Broken" : "Link Expiring",
+        anonymousId: data.linkId,
+        context: { integration, library: integration },
+        properties: data,
+      };
     case "link.clicked":
       return transformClickEvent(data);
     case "lead.created":

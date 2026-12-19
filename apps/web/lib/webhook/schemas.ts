@@ -11,6 +11,16 @@ const webhookSaleSchema = z.object({
   invoiceId: z.string().nullable(),
 });
 
+// Health alerts intentionally omit destination URLs, passwords and visitor data.
+export const healthWebhookEventSchema = z.object({
+  linkId: z.string(),
+  shortLink: z.string(),
+  lastCheckedAt: z.iso.datetime(),
+  lastStatusCode: z.number().int().nullable(),
+  healthStatus: z.enum(["unknown", "healthy", "broken", "unreachable"]),
+  expiresAt: z.iso.datetime().nullable(),
+});
+
 export const clickWebhookEventSchema = z.object({
   click: clickEventSchema,
   link: linkEventSchema,
@@ -65,6 +75,18 @@ export const webhookPayloadSchema = z.object({
 // Exported for the OpenAPI spec
 export const webhookEventSchema = z
   .union([
+    z
+      .object({
+        id: z.string(),
+        event: z.enum(["link.broken", "link.expiring"]),
+        createdAt: z.string(),
+        data: healthWebhookEventSchema,
+      })
+      .meta({
+        description: "A broken destination or upcoming short link expiration.",
+        id: "LinkHealthEvent",
+        outputId: "LinkHealthEvent",
+      }),
     z
       .object({
         id: z.string(),

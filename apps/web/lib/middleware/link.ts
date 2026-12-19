@@ -30,6 +30,7 @@ import { crawlBitly } from "./utils/crawl-bitly";
 import { createResponseWithCookies } from "./utils/create-response-with-cookies";
 import { detectBot } from "./utils/detect-bot";
 import { getFinalUrl } from "./utils/get-final-url";
+import { getHealthFallback } from "./utils/get-health-fallback";
 import { getIdentityHash } from "./utils/get-identity-hash";
 import { isAppsFlyerTrackingUrl } from "./utils/is-appsflyer-tracking-url";
 import { isGooglePlayStoreUrl } from "./utils/is-google-play-store-url";
@@ -342,6 +343,47 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
       ? geolocation(req)
       : LOCALHOST_GEO_DATA;
 
+  // Only the primary URL is monitored. Preserve working device, country,
+  // and A/B destinations and never forward visitor query secrets to a backup.
+  if (
+    cachedLink.fallbackOnFailure &&
+    url === cachedLink.url &&
+    !(isBot && proxy) &&
+    (rewrite ||
+      !(
+        (ios && ua.os?.name === "iOS") ||
+        (android && ua.os?.name === "Android") ||
+        (geoTargeting && country && country in geoTargeting)
+      ))
+  ) {
+    const backup = await getHealthFallback(cachedLink, domain, key);
+    if (backup) {
+      ev.waitUntil(
+        recordClick({
+          req,
+          clickId,
+          workspaceId,
+          linkId,
+          domain,
+          key,
+          url: backup,
+          shouldCacheClickId,
+        }),
+      );
+      return createResponseWithCookies(
+        NextResponse.redirect(backup, {
+          status: 302,
+          headers: {
+            ...DUB_HEADERS,
+            "Cache-Control": "private, no-store",
+            "X-Robots-Tag": "noindex",
+          },
+        }),
+        cookieData,
+      );
+    }
+  }
+
   // rewrite to proxy page ([domain]/[key]/proxy) if it's a bot and proxy is enabled
   if (isBot && proxy) {
     return createResponseWithCookies(
@@ -611,7 +653,7 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
           ...DUB_HEADERS,
           ...(!shouldIndex && { "X-Robots-Tag": "googlebot: noindex" }),
         },
-        status: key === "_root" ? 301 : 302,
+        status: key === "_root" && !cachedLink.fallbackOnFailure ? 301 : 302,
       }),
       cookieData,
     );
