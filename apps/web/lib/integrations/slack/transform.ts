@@ -228,6 +228,7 @@ const slackTemplates: Record<WebhookTrigger, any> = {
   "link.created": linkTemplates,
   "link.updated": linkTemplates,
   "link.deleted": linkTemplates,
+  "link.unlocked": () => ({text:"A visitor unlocked a link."}),
   "link.clicked": linkClickedTemplate,
   "lead.created": leadCreatedTemplate,
   "sale.created": saleCreatedTemplate,

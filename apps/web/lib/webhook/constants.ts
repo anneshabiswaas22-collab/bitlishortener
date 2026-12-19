@@ -15,6 +15,7 @@ export const WEBHOOK_TRIGGERS = [
   "link.updated",
   "link.deleted",
   "link.clicked",
+  "link.unlocked",
   "lead.created",
   "sale.created",
 ] as const;
@@ -23,6 +24,7 @@ export const WEBHOOK_TRIGGER_DESCRIPTIONS: Record<WebhookTrigger, string> = {
   "link.created": "Occurs whenever a link is created",
   "link.updated": "Occurs whenever a link is updated",
   "link.deleted": "Occurs whenever a link is deleted",
+  "link.unlocked": "Occurs when a visitor unlocks a link by email or payment",
   "link.clicked": "Occurs whenever a link is clicked",
   "lead.created": "Occurs whenever a lead is created",
   "sale.created": "Occurs whenever a sale is created",

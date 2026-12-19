@@ -16,6 +16,7 @@ export const getDashboard = cache(async ({ id }: { id: string }) => {
           id: true,
           domain: true,
           key: true,
+          gateMode: true,
           url: true,
         },
       },

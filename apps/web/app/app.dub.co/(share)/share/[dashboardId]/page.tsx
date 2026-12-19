@@ -106,7 +106,7 @@ export default async function DashboardPage(props: {
               ? {
                   domain: data.link.domain,
                   key: data.link.key,
-                  url: data.link.url,
+                  url: data.link.gateMode ? `https://${data.link.domain}` : data.link.url,
                 }
               : {
                   folderId: data.folder!.id,

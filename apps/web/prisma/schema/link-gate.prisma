@@ -1,0 +1,37 @@
+enum LinkGateMode {
+  EMAIL_GATE
+  PAYWALL_GATE
+}
+
+enum GateProvider {
+  stripe
+  razorpay
+}
+
+enum GateCurrency {
+  USD
+  INR
+}
+
+// Incomplete orders must never count toward exports or trigger webhooks.
+model LinkUnlock {
+  id          String       @id @default(cuid())
+  linkId      String
+  projectId   String
+  mode        LinkGateMode
+  email       String       @db.VarChar(254)
+  fingerprint String       @db.Char(64)
+  leadKey     String?      @unique @db.Char(64)
+  provider    GateProvider?
+  amount      Int?
+  currency    GateCurrency?
+  checkoutId  String?      @unique
+  paymentId   String?      @unique
+  createdAt   DateTime     @default(now())
+  unlockedAt  DateTime?
+
+  link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@index([linkId, unlockedAt])
+  @@index([projectId, unlockedAt])
+}

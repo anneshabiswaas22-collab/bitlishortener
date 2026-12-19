@@ -302,7 +302,15 @@ export const domainKeySchema = z.object({
     ),
 });
 
+const gateFields = {
+  gateMode: z.enum(["EMAIL_GATE","PAYWALL_GATE"]).nullish(),
+  gateProvider:z.enum(["stripe","razorpay"]).nullish(),
+  gateCurrency:z.enum(["USD","INR"]).nullish(),
+  gateAmount:z.number().int().min(100).max(99999999).nullish().describe("One-time price in cents or paise."),
+};
+
 export const createLinkBodySchema = z.object({
+  ...gateFields,
   url: parseUrlSchemaAllowEmpty()
     .describe("The destination URL of the short link.")
     .meta({
@@ -575,6 +583,7 @@ export const bulkUpdateLinksBodySchema = z.object({
 
 export const LinkSchema = z
   .object({
+    ...gateFields,
     id: z.string().describe("The unique ID of the short link."),
     domain: z
       .string()

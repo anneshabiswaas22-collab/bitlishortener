@@ -11,6 +11,7 @@ export interface EdgeLinkProps {
   video: string;
   rewrite: number;
   password: string | null;
+  gateMode?: string | null;
   expiresAt: string | null;
   ios: string | null;
   android: string | null;
