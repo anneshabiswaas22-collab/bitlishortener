@@ -1,18 +1,22 @@
-import {gateForKey,gateChallenge,gateHeaders} from "@/lib/link-gates/access";
+import {
+  gateChallenge,
+  gateForKey,
+  gateHeaders,
+} from "@/lib/link-gates/access";
 import { recordClick as recordClickJob } from "@/lib/tinybird";
 import { formatRedisLink } from "@/lib/upstash";
 import {
   APP_DOMAIN,
   DUB_HEADERS as defaultHeaders,
-  LEGAL_WORKSPACE_ID,
-  LOCALHOST_GEO_DATA,
-  REDIRECTION_QUERY_PARAM,
   isDubDomain,
   isGoogleClickTrackerDomain,
   isUnsupportedKey,
   isValidUrl,
+  LEGAL_WORKSPACE_ID,
+  LOCALHOST_GEO_DATA,
   nanoid,
   punyEncode,
+  REDIRECTION_QUERY_PARAM,
 } from "@dub/utils";
 import { geolocation } from "@vercel/functions";
 import { cookies } from "next/headers";
@@ -88,15 +92,15 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
     });
   }
 
-  const gate=await gateForKey(domain,key);
-  if(gate){
-    const challenge=gateChallenge(req,gate);
-    if(challenge) return challenge;
-    DUB_HEADERS={...defaultHeaders,...gateHeaders};
+  const gate = await gateForKey(domain, key);
+  if (gate) {
+    const challenge = gateChallenge(req, gate);
+    if (challenge) return challenge;
+    DUB_HEADERS = { ...defaultHeaders, ...gateHeaders };
   }
-  let {cachedLink,redisFailOver}=gate
-    ? {cachedLink:formatRedisLink(gate),redisFailOver:false}
-    : await linkCache.get({domain,key});
+  let { cachedLink, redisFailOver } = gate
+    ? { cachedLink: formatRedisLink(gate), redisFailOver: false }
+    : await linkCache.get({ domain, key });
 
   // skip click tracking during Redis failover to avoid timeouts
   const recordClick = redisFailOver

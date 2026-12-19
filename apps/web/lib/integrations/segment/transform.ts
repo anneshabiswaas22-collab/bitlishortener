@@ -20,7 +20,11 @@ export const formatEventForSegment = (
 
   switch (event) {
     case "link.unlocked":
-      return { event: "Link Unlocked", anonymousId: data.unlockId, properties: data };
+      return {
+        event: "Link Unlocked",
+        anonymousId: data.unlockId,
+        properties: data,
+      };
     case "link.clicked":
       return transformClickEvent(data);
     case "lead.created":

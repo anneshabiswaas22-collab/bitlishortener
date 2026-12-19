@@ -9,15 +9,35 @@ import { useDebounce } from "use-debounce";
 
 export function useMetatags({ enabled = true }: { enabled?: boolean } = {}) {
   const { control, setValue } = useFormContext<LinkFormData>();
-  const [url, password, proxy, title, description, image] = useWatch({
+  const [url, password, proxy, title, description, image, gateMode] = useWatch({
     control,
-    name: ["url", "password", "proxy", "title", "description", "image"],
+    name: [
+      "url",
+      "password",
+      "proxy",
+      "title",
+      "description",
+      "image",
+      "gateMode",
+    ],
   });
   const [debouncedUrl] = useDebounce(getUrlWithoutUTMParams(url), 500);
 
   const { generatingMetatags, setGeneratingMetatags } = useLinkBuilderContext();
 
   useEffect(() => {
+    if (gateMode) {
+      setGeneratingMetatags(false);
+      setValue("title", "Unlock this link");
+      setValue(
+        "description",
+        gateMode === "EMAIL_GATE"
+          ? "Enter your email to continue."
+          : "Complete a one-time payment to continue.",
+      );
+      setValue("image", null);
+      return;
+    }
     // no need to generate metatags if proxy is enabled
     if (proxy) {
       setGeneratingMetatags(false);
@@ -61,7 +81,7 @@ export function useMetatags({ enabled = true }: { enabled?: boolean } = {}) {
     } else {
       setGeneratingMetatags(false);
     }
-  }, [debouncedUrl, password, enabled]);
+  }, [debouncedUrl, password, gateMode, enabled]);
 
   return { generatingMetatags };
 }

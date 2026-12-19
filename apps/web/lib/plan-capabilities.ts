@@ -16,14 +16,14 @@ export const getPlanCapabilities = (
     canRequestSlackSupportInvite: !!plan && ["enterprise"].includes(plan),
   };
 
-export const linkGatePlans = [
-  "pro",
-  "business",
-  "business plus",
-  "business extra",
-  "business max",
-  "advanced",
-  "agency",
-  "enterprise",
-];
+  export const linkGatePlans = [
+    "pro",
+    "business",
+    "business plus",
+    "business extra",
+    "business max",
+    "advanced",
+    "agency",
+    "enterprise",
+  ];
 };

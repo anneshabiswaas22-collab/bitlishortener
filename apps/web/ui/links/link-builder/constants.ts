@@ -118,13 +118,12 @@ export const MOBILE_MORE_ITEMS: MoreItem[] = [
   {
     key: "password",
     icon: InputPassword,
-    label: "Password",
+    label: "Access",
     badgeLabel: getPasswordLabel,
     description:
-      "Protect your links with a password so only authorized users can access them.",
-    learnMoreUrl: "https://dub.co/help/article/password-protected-links",
+      "Require a password, email address, or one-time payment to open a link.",
     shortcutKey: "l",
-    enabled: (data) => Boolean(data.password),
+    enabled: (data) => Boolean(data.password || data.gateMode),
     type: "modal",
   },
 ];

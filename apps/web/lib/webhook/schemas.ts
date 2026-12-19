@@ -12,10 +12,14 @@ const webhookSaleSchema = z.object({
 });
 
 export const unlockWebhookEventSchema = z.object({
-  unlockId:z.string(),linkId:z.string(),mode:z.enum(["EMAIL_GATE","PAYWALL_GATE"]),
-  email:z.email(),provider:z.enum(["stripe","razorpay"]).nullable(),
-  amount:z.number().int().nullable(),currency:z.enum(["USD","INR"]).nullable(),
-  unlockedAt:z.iso.datetime(),
+  unlockId: z.string(),
+  linkId: z.string(),
+  mode: z.enum(["EMAIL_GATE", "PAYWALL_GATE"]),
+  email: z.email(),
+  provider: z.enum(["stripe", "razorpay"]).nullable(),
+  amount: z.number().int().nullable(),
+  currency: z.enum(["USD", "INR"]).nullable(),
+  unlockedAt: z.iso.datetime(),
 });
 
 export const clickWebhookEventSchema = z.object({
@@ -72,8 +76,18 @@ export const webhookPayloadSchema = z.object({
 // Exported for the OpenAPI spec
 export const webhookEventSchema = z
   .union([
-  z.object({id:z.string(),event:z.literal("link.unlocked"), createdAt:z.string(),data:unlockWebhookEventSchema})
-  .meta({description:"Triggered after an email or paid unlock.",id:"LinkUnlockedEvent",outputId:"LinkUnlockedEvent"}),
+    z
+      .object({
+        id: z.string(),
+        event: z.literal("link.unlocked"),
+        createdAt: z.string(),
+        data: unlockWebhookEventSchema,
+      })
+      .meta({
+        description: "Triggered after an email or paid unlock.",
+        id: "LinkUnlockedEvent",
+        outputId: "LinkUnlockedEvent",
+      }),
     z
       .object({
         id: z.string(),

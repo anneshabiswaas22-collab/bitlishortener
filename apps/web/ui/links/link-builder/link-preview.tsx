@@ -75,16 +75,24 @@ const tabComponents: Record<Tab, ComponentType<OGPreviewProps>> = {
 export const LinkPreview = memo(() => {
   const { slug, plan } = useWorkspace();
   const { control, setValue } = useFormContext<LinkFormData>();
-  const [proxy, title, description, image, url, password] = useWatch({
+  const [proxy, title, description, image, url, password, gateMode] = useWatch({
     control,
-    name: ["proxy", "title", "description", "image", "url", "password"],
+    name: [
+      "proxy",
+      "title",
+      "description",
+      "image",
+      "url",
+      "password",
+      "gateMode",
+    ],
   });
 
   const [debouncedUrl] = useDebounce(url, 500);
   const hostname = useMemo(() => {
-    if (password) return "dub.co";
+    if (password || gateMode) return "dub.co";
     return getDomainWithoutWWW(debouncedUrl) ?? null;
-  }, [password, debouncedUrl]);
+  }, [password, gateMode, debouncedUrl]);
 
   const { OGModal, setShowOGModal } = useOGModal();
 
