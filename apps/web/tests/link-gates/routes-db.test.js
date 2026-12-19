@@ -4,15 +4,36 @@ import { createHmac, randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET as dashboard } from "../../app/api/link-unlocks/route";
 import { GET, POST } from "../../app/password/[linkId]/redeem/route";
+import { createLink } from "../../lib/api/links/create-link";
+import { processLink } from "../../lib/api/links/process-link";
+import { updateLink } from "../../lib/api/links/update-link";
 import { gateChallenge, gateForKey } from "../../lib/link-gates/access";
 import { cookieName } from "../../lib/link-gates/tokens";
 import { prisma } from "../../lib/prisma";
+import {
+  createLinkBodySchema,
+  linkEventSchema,
+  updateLinkBodySchema,
+} from "../../lib/zod/schemas/links";
 
 const { limit, enqueue, jobs } = vi.hoisted(() => {
   if (process.env.GATE_TEST_DATABASE_URL)
     process.env.DATABASE_URL = process.env.GATE_TEST_DATABASE_URL;
   return { limit: vi.fn(), enqueue: vi.fn(), jobs: [] };
 });
+vi.mock("../../lib/cron", () => ({ qstash: { publishJSON: vi.fn() } }));
+vi.mock("../../lib/tinybird", () => ({ recordLink: vi.fn() }));
+vi.mock("../../lib/upstash/redis-streams/workspace-links-usage", () => ({
+  publishWorkspaceLinksUsageEvent: vi.fn(),
+}));
+vi.mock("../../lib/api/links/cache", () => ({ linkCache: { set: vi.fn() } }));
+vi.mock("../../lib/planetscale", () => ({
+  checkIfKeyExists: async () => false,
+}));
+vi.mock("../../lib/edge-config", () => ({}));
+vi.mock("../../lib/folder/permissions", () => ({}));
+vi.mock("../../lib/api/links/malicious-link-check", () => ({}));
+vi.mock("../../lib/storage", () => ({}));
 vi.mock("server-only", () => ({}));
 vi.mock("../../lib/upstash", () => ({ ratelimit: () => ({ limit }) }));
 vi.mock("../../lib/webhook/qstash", () => ({ sendWebhooks: enqueue }));
@@ -112,12 +133,63 @@ describe.skipIf(!process.env.GATE_TEST_DATABASE_URL)(
       await prisma.link.deleteMany({
         where: { projectId: { in: [projectId, other] } },
       });
+      await prisma.domain.deleteMany({ where: { projectId } });
       await prisma.webhook.deleteMany({
         where: { projectId: { in: [projectId, other] } },
       });
       await prisma.project.deleteMany({
         where: { id: { in: [projectId, other] } },
       });
+    });
+
+    it("enforces the gate on link writes and round-trips creator settings through Prisma", async () => {
+      await prisma.domain.create({
+        data: { id: randomUUID(), projectId, slug: host, verified: true },
+      });
+      const workspace = {
+        id: projectId,
+        plan: "pro",
+        users: [{ role: "owner" }],
+      };
+      const settings = {
+        gateMode: "PAYWALL_GATE",
+        gateProvider: "stripe",
+        gateAmount: 2000,
+        gateCurrency: "USD",
+      };
+      const body = createLinkBodySchema.parse({
+        url,
+        domain: host,
+        key: "offer",
+        ...settings,
+      });
+      const free = await processLink({
+        workspace: { ...workspace, plan: "free" },
+        payload: { ...body },
+      });
+      expect(free.code).toBe("forbidden");
+      const result = await processLink({ workspace, payload: body });
+      expect(result.error).toBeNull();
+      const created = await createLink(result.link);
+      expect(linkEventSchema.parse(created)).toMatchObject(settings);
+      const oldLink = await prisma.link.findUniqueOrThrow({
+        where: { id: created.id },
+      });
+      expect(oldLink).toMatchObject(settings);
+      const patch = updateLinkBodySchema.parse({
+        gateMode: "EMAIL_GATE",
+        gateAmount: null,
+        gateProvider: null,
+        gateCurrency: null,
+      });
+      const modified = await processLink({
+        workspace,
+        payload: { ...oldLink, ...patch },
+        skipKeyChecks: true,
+      });
+      expect(modified.error).toBeNull();
+      await updateLink({ oldLink, updatedLink: modified.link });
+      expect(await gateForKey(host, "offer")).toMatchObject(patch);
     });
 
     it("blocks untrusted and rate-limited submissions", async () => {
