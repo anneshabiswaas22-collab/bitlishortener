@@ -1,7 +1,7 @@
 import { LinkFormData } from "./link-builder-provider";
 
 export function buildLinkBody({ data }: { data: LinkFormData }) {
-  // @ts-ignore – exclude extra attributes from `data` object before sending to API
+  // Strip the legacy tagId and monitoring results from editor submissions.
   const {
     user,
     tags,
@@ -11,7 +11,7 @@ export function buildLinkBody({ data }: { data: LinkFormData }) {
     lastCheckedAt,
     lastStatusCode,
     ...rest
-  } = data;
+  }: LinkFormData & { tagId?: string | null } = data;
 
   return {
     ...rest,
