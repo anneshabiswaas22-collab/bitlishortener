@@ -5,6 +5,7 @@ import {
   clickWebhookEventSchema,
   leadWebhookEventSchema,
   saleWebhookEventSchema,
+  unlockWebhookEventSchema,
 } from "./schemas";
 
 export type WebhookTrigger = (typeof WEBHOOK_TRIGGERS)[number];
@@ -17,6 +18,7 @@ export type SaleEventWebhookPayload = z.infer<typeof saleWebhookEventSchema>;
 
 export type WebhookEventPayload =
   | z.infer<typeof linkEventSchema>
+  | z.infer<typeof unlockWebhookEventSchema>
   | ClickEventWebhookPayload
   | LeadEventWebhookPayload
   | SaleEventWebhookPayload;

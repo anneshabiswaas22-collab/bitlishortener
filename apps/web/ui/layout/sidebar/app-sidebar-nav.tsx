@@ -95,6 +95,11 @@ const NAV_AREAS: SidebarNavAreas<SidebarNavData> = {
         name: "Insights",
         items: [
           {
+            name: "Link unlocks",
+            icon: StackY3,
+            href: `/${slug}/links/unlocks`,
+          },
+          {
             name: "Analytics",
             icon: LinesY,
             href: `/${slug}/links/analytics${pathname === `/${slug}/links/analytics` ? "" : queryString}`,

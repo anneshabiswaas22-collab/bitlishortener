@@ -1,4 +1,5 @@
 import { verifyFolderAccess } from "@/lib/folder/permissions";
+import { gateProblem } from "@/lib/link-gates/accounts";
 import { checkIfUserExists, getRandomKey } from "@/lib/planetscale";
 import { prisma } from "@/lib/prisma";
 import { isNotHostedImage } from "@/lib/storage";
@@ -111,6 +112,9 @@ export async function processLink<T extends Record<string, any>>({
       code: "bad_request",
     };
   }
+
+  const gateError = gateProblem({ ...payload, url }, workspace);
+  if (gateError) return { link: payload, ...gateError };
 
   const domains = workspace
     ? await prisma.domain.findMany({

@@ -17,7 +17,7 @@ export async function generateMetadata(props: {
 
   const data = await getLinkViaEdge({ domain, key });
 
-  if (!data?.proxy) {
+  if (!data?.proxy || data.gateMode) {
     return;
   }
 
@@ -43,7 +43,7 @@ export default async function ProxyPage(props: {
   const data = await getLinkViaEdge({ domain, key });
 
   // if the link doesn't exist
-  if (!data) {
+  if (!data || data.gateMode) {
     notFound();
 
     // if the link does not have proxy enabled, redirect to the original URL

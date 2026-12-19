@@ -23,7 +23,7 @@ export async function generateMetadata(props: {
 
   const data = await getLinkViaEdge({ domain, key });
 
-  if (!data) {
+  if (!data || data.gateMode) {
     return;
   }
 
@@ -48,7 +48,7 @@ export default async function InspectPage(props: {
   const data = await getLinkViaEdge({ domain, key });
 
   // if the link doesn't exist
-  if (!data) {
+  if (!data || data.gateMode) {
     notFound();
   }
 

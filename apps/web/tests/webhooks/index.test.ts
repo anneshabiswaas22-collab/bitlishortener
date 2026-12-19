@@ -6,6 +6,7 @@ import {
   clickWebhookEventSchema,
   leadWebhookEventSchema,
   saleWebhookEventSchema,
+  unlockWebhookEventSchema,
 } from "@/lib/webhook/schemas";
 import type { WebhookTrigger } from "@/lib/webhook/types";
 import { CustomerSchema } from "@/lib/zod/schemas/customers";
@@ -35,6 +36,7 @@ const eventSchemas: Record<WebhookTrigger, z.ZodSchema> = {
   "link.created": linkEventSchema,
   "link.updated": linkEventSchema,
   "link.deleted": linkEventSchema,
+  "link.unlocked": unlockWebhookEventSchema,
   "link.clicked": clickWebhookEventSchema,
   "lead.created": leadWebhookEventSchemaExtended,
   "sale.created": saleWebhookEventSchemaExtended,

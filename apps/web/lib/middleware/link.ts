@@ -1,17 +1,22 @@
+import {
+  gateChallenge,
+  gateForKey,
+  gateHeaders,
+} from "@/lib/link-gates/access";
 import { recordClick as recordClickJob } from "@/lib/tinybird";
 import { formatRedisLink } from "@/lib/upstash";
 import {
   APP_DOMAIN,
-  DUB_HEADERS,
-  LEGAL_WORKSPACE_ID,
-  LOCALHOST_GEO_DATA,
-  REDIRECTION_QUERY_PARAM,
+  DUB_HEADERS as defaultHeaders,
   isDubDomain,
   isGoogleClickTrackerDomain,
   isUnsupportedKey,
   isValidUrl,
+  LEGAL_WORKSPACE_ID,
+  LOCALHOST_GEO_DATA,
   nanoid,
   punyEncode,
+  REDIRECTION_QUERY_PARAM,
 } from "@dub/utils";
 import { geolocation } from "@vercel/functions";
 import { cookies } from "next/headers";
@@ -73,6 +78,8 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
     }),
   };
 
+  let DUB_HEADERS: Record<string, string> = defaultHeaders;
+
   // we don't support .php links (too much bot traffic)
   // hence we redirect to the root domain and add `dub-no-track` header to avoid tracking bot traffic
   if (isUnsupportedKey(key)) {
@@ -85,7 +92,15 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
     });
   }
 
-  let { cachedLink, redisFailOver } = await linkCache.get({ domain, key });
+  const gate = await gateForKey(domain, key);
+  if (gate) {
+    const challenge = gateChallenge(req, gate);
+    if (challenge) return challenge;
+    DUB_HEADERS = { ...defaultHeaders, ...gateHeaders };
+  }
+  let { cachedLink, redisFailOver } = gate
+    ? { cachedLink: formatRedisLink(gate), redisFailOver: false }
+    : await linkCache.get({ domain, key });
 
   // skip click tracking during Redis failover to avoid timeouts
   const recordClick = redisFailOver
@@ -189,7 +204,7 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
   };
 
   // only show inspect modal if the link is not password protected
-  if (inspectMode && !password) {
+  if (inspectMode && !password && !gate) {
     return NextResponse.rewrite(
       new URL(`/${domain}/${encodeURIComponent(key)}/inspect`, req.url),
       {
@@ -271,7 +286,7 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
 
   // for Google click tracker domains (dub.sh, dub.link):
   // if there is a redirection url set, then use it instead of the target
-  if (isGoogleClickTrackerDomain(domain)) {
+  if (!gate && isGoogleClickTrackerDomain(domain)) {
     const redirectionUrl = searchParamsObj[REDIRECTION_QUERY_PARAM];
 
     // if a valid redirection url is present, return it immediately
@@ -299,7 +314,7 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
             ...DUB_HEADERS,
             ...(!shouldIndex && { "X-Robots-Tag": "googlebot: noindex" }),
           },
-          status: key === "_root" ? 301 : 302,
+          status: !gate && key === "_root" ? 301 : 302,
         }),
         cookieData,
       );
@@ -343,7 +358,7 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
       : LOCALHOST_GEO_DATA;
 
   // rewrite to proxy page ([domain]/[key]/proxy) if it's a bot and proxy is enabled
-  if (isBot && proxy) {
+  if (isBot && proxy && !gate) {
     return createResponseWithCookies(
       NextResponse.rewrite(
         new URL(`/${domain}/${encodeURIComponent(key)}/proxy`, req.url),
@@ -485,7 +500,7 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
           ...DUB_HEADERS,
           ...(!shouldIndex && { "X-Robots-Tag": "googlebot: noindex" }),
         },
-        status: key === "_root" ? 301 : 302,
+        status: !gate && key === "_root" ? 301 : 302,
       }),
       cookieData,
     );
@@ -551,7 +566,7 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
           ...DUB_HEADERS,
           ...(!shouldIndex && { "X-Robots-Tag": "googlebot: noindex" }),
         },
-        status: key === "_root" ? 301 : 302,
+        status: !gate && key === "_root" ? 301 : 302,
       }),
       cookieData,
     );
@@ -581,7 +596,7 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
           ...DUB_HEADERS,
           ...(!shouldIndex && { "X-Robots-Tag": "googlebot: noindex" }),
         },
-        status: key === "_root" ? 301 : 302,
+        status: !gate && key === "_root" ? 301 : 302,
       }),
       cookieData,
     );
@@ -611,7 +626,7 @@ export async function LinkMiddleware(req: NextRequest, ev: NextFetchEvent) {
           ...DUB_HEADERS,
           ...(!shouldIndex && { "X-Robots-Tag": "googlebot: noindex" }),
         },
-        status: key === "_root" ? 301 : 302,
+        status: !gate && key === "_root" ? 301 : 302,
       }),
       cookieData,
     );
