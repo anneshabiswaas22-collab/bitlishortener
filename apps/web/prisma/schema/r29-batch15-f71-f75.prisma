@@ -1,0 +1,117 @@
+model BitlishortenerSmsCarrierShorteningF71 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  idempotencyKey      String?
+  domainKey           String
+  carrierDomain       String
+  dltTemplateId       String?
+  tenDlcCampaignId    String?
+  deliveryRatePct     Float    @default(99.5)
+  status              String   @default("active")
+  payloadJson         Json
+  auditChecksum       String
+  version             Int      @default(1)
+  createdBy           String
+  updatedBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, domainKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_sms_carrier_shortening_f71")
+}
+
+model BitlishortenerPartnerLeaderboardF72 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  idempotencyKey      String?
+  boardKey            String
+  period              String   @default("monthly")
+  bountyPoolCents     Int      @default(0)
+  verifiedSalesOnly   Boolean  @default(true)
+  anonymizeAliases    Boolean  @default(true)
+  status              String   @default("active")
+  payloadJson         Json
+  auditChecksum       String
+  version             Int      @default(1)
+  createdBy           String
+  updatedBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, boardKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_partner_leaderboard_f72")
+}
+
+model BitlishortenerSovereignPackF73 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  idempotencyKey      String?
+  releaseKey          String
+  helmChartVersion    String   @default("1.0.0")
+  complianceProfile   String   @default("gdpr_dpdp")
+  manifestSha256      String
+  status              String   @default("published")
+  payloadJson         Json
+  auditChecksum       String
+  version             Int      @default(1)
+  createdBy           String
+  updatedBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, releaseKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_sovereign_pack_f73")
+}
+
+model BitlishortenerSubAffiliateNetworkF74 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  idempotencyKey      String?
+  networkKey          String
+  parentPartnerId     String
+  childPartnerId      String
+  parentSplitBps      Int      @default(1000)
+  childSplitBps       Int      @default(2000)
+  status              String   @default("active")
+  payloadJson         Json
+  auditChecksum       String
+  version             Int      @default(1)
+  createdBy           String
+  updatedBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, networkKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_sub_affiliate_network_f74")
+}
+
+model BitlishortenerDarkSocialAttributionF75 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  idempotencyKey      String?
+  signalKey           String
+  channelSource       String   @default("slack")
+  attributedCents     Int      @default(0)
+  confidenceScore     Float    @default(0.85)
+  status              String   @default("recorded")
+  payloadJson         Json
+  auditChecksum       String
+  version             Int      @default(1)
+  createdBy           String
+  updatedBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, signalKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_dark_social_attribution_f75")
+}

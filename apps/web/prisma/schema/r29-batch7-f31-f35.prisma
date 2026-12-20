@@ -1,0 +1,112 @@
+model BitlishortenerDeploymentReleaseMetaF31 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  releaseKey     String
+  chartVersion   String
+  airGapped      Boolean  @default(true)
+  reconcileState String   @default("staged")
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, releaseKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_deployment_release_meta_f31")
+}
+
+model BitlishortenerInstalledExtensionsF32 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  pluginKey      String
+  hookEvent      String
+  sandboxTier    String   @default("isolate")
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, pluginKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_installed_extensions_f32")
+}
+
+model BitlishortenerI18nOverrideBundlesF33 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  bundleKey      String
+  locale         String   @default("en-US")
+  direction      String   @default("ltr")
+  regionCode     String   @default("US")
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, bundleKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_i18n_override_bundles_f33")
+}
+
+model BitlishortenerMobileSyncCursorsF34 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  deviceKey      String
+  cursorSeq      Int      @default(0)
+  pushEnabled    Boolean  @default(true)
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, deviceKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_mobile_sync_cursors_f34")
+}
+
+model BitlishortenerAutonomousAgentRunsF35 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  runKey         String
+  domainScope    String
+  runState       String   @default("planned")
+  maxSteps       Int      @default(8)
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, runKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_autonomous_agent_runs_f35")
+}

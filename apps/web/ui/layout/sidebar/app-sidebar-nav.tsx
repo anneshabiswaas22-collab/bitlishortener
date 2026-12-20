@@ -131,6 +131,91 @@ const NAV_AREAS: SidebarNavAreas<SidebarNavData> = {
           },
         ],
       },
+      {
+        name: "R29 Platform",
+        items: [
+          {
+            name: "Edge Control",
+            icon: ShieldCheck,
+            href: `/${slug}/edge-control`,
+          },
+          {
+            name: "Guardrails",
+            icon: Key,
+            href: `/${slug}/platform-guardrails`,
+          },
+          {
+            name: "Platform Ops",
+            icon: StackY3,
+            href: `/${slug}/platform-ops`,
+          },
+          {
+            name: "Platform Core",
+            icon: CubeSettings,
+            href: `/${slug}/platform-core`,
+          },
+          {
+            name: "Experience",
+            icon: MarketingTarget,
+            href: `/${slug}/platform-experience`,
+          },
+          {
+            name: "Enterprise AI",
+            icon: ConnectedDots,
+            href: `/${slug}/enterprise-intelligence`,
+          },
+          {
+            name: "Sovereign Edge",
+            icon: Gear2,
+            href: `/${slug}/sovereign-edge`,
+          },
+          {
+            name: "Global Federation",
+            icon: Globe,
+            href: `/${slug}/global-federation`,
+          },
+          {
+            name: "Growth Attribution",
+            icon: LinesY,
+            href: `/${slug}/growth-attribution`,
+          },
+          {
+            name: "Attribution & Routing",
+            icon: Globe,
+            href: `/${slug}/attribution-routing`,
+          },
+          {
+            name: "Conversion Commerce",
+            icon: LinesY,
+            href: `/${slug}/conversion-commerce`,
+          },
+          {
+            name: "Trust & Scale",
+            icon: Globe,
+            href: `/${slug}/trust-scale`,
+          },
+          {
+            name: "Lifecycle & Governance",
+            icon: LinesY,
+            href: `/${slug}/lifecycle-governance`,
+          },
+          {
+            name: "Migration & Ecosystem",
+            icon: Globe,
+            href: `/${slug}/migration-ecosystem`,
+          },
+          {
+            name: "Network & Channels",
+            icon: LinesY,
+            href: `/${slug}/network-channels`,
+          },
+          {
+            name: "AI & Reconciliation",
+            icon: Globe,
+            href: `/${slug}/ai-reconciliation`,
+          },
+        ],
+      },
     ],
   }),
 

@@ -1,0 +1,159 @@
+// Batch 1 (Part of #19): R29-F01 through R29-F05 normalized production models
+
+model BitlishortenerCoreF01State {
+  id                  String   @id @default(cuid())
+  tenantId            String   @map("tenant_id")
+  name                String
+  edgeSlug            String   @map("edge_slug")
+  destinationUrl      String   @map("destination_url") @db.Text
+  dagNodesJson        Json     @map("dag_nodes_json")
+  dagEdgesJson        Json     @map("dag_edges_json")
+  compiledAstHash     String   @map("compiled_ast_hash")
+  checkpointDigest    String   @map("checkpoint_digest")
+  status              String   @default("active")
+  lastLatencyMs       Int      @default(0) @map("last_latency_ms")
+  version             Int      @default(1)
+  createdBy           String   @map("created_by")
+  updatedBy           String   @map("updated_by")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, edgeSlug])
+  @@index([tenantId, status])
+  @@index([tenantId, updatedAt])
+  @@map("bitlishortener_core_f01_state_f01")
+}
+
+model BitlishortenerCoreF02State {
+  id                   String   @id @default(cuid())
+  tenantId             String   @map("tenant_id")
+  pipelineName         String   @map("pipeline_name")
+  attributionModel     String   @map("attribution_model")
+  windowDays           Int      @default(30) @map("window_days")
+  maxConcurrency       Int      @default(16) @map("max_concurrency")
+  backpressureThreshold Int     @default(1000) @map("backpressure_threshold")
+  totalRevenueCents    Int      @default(0) @map("total_revenue_cents")
+  totalConversions     Int      @default(0) @map("total_conversions")
+  checksumSha256       String   @map("checksum_sha256")
+  touchpointsJson      Json     @map("touchpoints_json")
+  status               String   @default("active")
+  version              Int      @default(1)
+  createdBy            String   @map("created_by")
+  updatedBy            String   @map("updated_by")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, pipelineName])
+  @@index([tenantId, status])
+  @@index([tenantId, updatedAt])
+  @@map("bitlishortener_core_f02_state_f02")
+}
+
+model BitlishortenerCoreF03State {
+  id                 String   @id @default(cuid())
+  tenantId           String   @map("tenant_id")
+  hostname           String
+  certStatus         String   @default("pending_dns") @map("cert_status")
+  issuer             String   @default("letsencrypt")
+  lamportClock       Int      @default(1) @map("lamport_clock")
+  vectorClockJson    Json     @map("vector_clock_json")
+  snapshotDigest     String   @map("snapshot_digest")
+  encryptedKeyCipher String?  @map("encrypted_key_cipher") @db.Text
+  encryptedKeyIv     String?  @map("encrypted_key_iv")
+  encryptedKeyTag    String?  @map("encrypted_key_tag")
+  expiresAt          DateTime? @map("expires_at")
+  version            Int      @default(1)
+  createdBy          String   @map("created_by")
+  updatedBy          String   @map("updated_by")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, hostname])
+  @@index([tenantId, certStatus])
+  @@index([tenantId, updatedAt])
+  @@map("bitlishortener_core_f03_state_f03")
+}
+
+model BitlishortenerCoreF04State {
+  id                  String   @id @default(cuid())
+  tenantId            String   @map("tenant_id")
+  label               String
+  shortUrl            String   @map("short_url") @db.Text
+  iosUniversalLink    String?  @map("ios_universal_link") @db.Text
+  androidAppLink      String?  @map("android_app_link") @db.Text
+  fallbackUrl         String   @map("fallback_url") @db.Text
+  qrConfigJson        Json     @map("qr_config_json")
+  confidenceScore     Float    @default(0.0) @map("confidence_score")
+  groundingSpansJson  Json     @map("grounding_spans_json")
+  webhookUrl          String?  @map("webhook_url") @db.Text
+  webhookSignature    String?  @map("webhook_signature")
+  status              String   @default("active")
+  version             Int      @default(1)
+  createdBy           String   @map("created_by")
+  updatedBy           String   @map("updated_by")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, label])
+  @@index([tenantId, status])
+  @@index([tenantId, updatedAt])
+  @@map("bitlishortener_core_f04_state_f04")
+}
+
+model BitlishortenerCoreF05State {
+  id                  String   @id @default(cuid())
+  tenantId            String   @map("tenant_id")
+  programName         String   @map("program_name")
+  partnerId           String   @map("partner_id")
+  commissionBps       Int      @map("commission_bps")
+  currency            String   @default("USD")
+  ruleDagNodesJson    Json     @map("rule_dag_nodes_json")
+  ruleDagEdgesJson    Json     @map("rule_dag_edges_json")
+  ruleDigestSha256    String   @map("rule_digest_sha256")
+  totalAccruedCents   Int      @default(0) @map("total_accrued_cents")
+  lastLedgerHash      String   @map("last_ledger_hash")
+  status              String   @default("active")
+  version             Int      @default(1)
+  createdBy           String   @map("created_by")
+  updatedBy           String   @map("updated_by")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, programName, partnerId])
+  @@index([tenantId, status])
+  @@index([tenantId, updatedAt])
+  @@map("bitlishortener_core_f05_state_f05")
+}
+
+model BitlishortenerR29IdempotencyKey {
+  id           String   @id @default(cuid())
+  tenantId     String   @map("tenant_id")
+  routeKey     String   @map("route_key")
+  idempKey     String   @map("idemp_key")
+  requestHash  String   @map("request_hash")
+  responseCode Int      @map("response_code")
+  responseJson Json     @map("response_json")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@unique([tenantId, routeKey, idempKey])
+  @@index([tenantId, createdAt])
+  @@map("bitlishortener_r29_idempotency_keys")
+}
+
+model BitlishortenerR29AuditLedger {
+  id           String   @id @default(cuid())
+  tenantId     String   @map("tenant_id")
+  featureCode  String   @map("feature_code")
+  entityId     String   @map("entity_id")
+  actorId      String   @map("actor_id")
+  action       String
+  amountCents  Int      @default(0) @map("amount_cents")
+  payloadJson  Json     @map("payload_json")
+  prevHash     String   @map("prev_hash")
+  entryHash    String   @map("entry_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, featureCode, createdAt])
+  @@index([tenantId, entityId])
+  @@map("bitlishortener_r29_audit_ledger")
+}

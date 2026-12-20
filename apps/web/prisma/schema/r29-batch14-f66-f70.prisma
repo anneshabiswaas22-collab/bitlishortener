@@ -1,0 +1,117 @@
+model BitlishortenerPortfolioImportF66 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  importJobKey    String
+  sourcePlatform  String   @default("bitly")
+  totalLinks      Int      @default(0)
+  conflictCount   Int      @default(0)
+  manifestSha256  String
+  status          String   @default("staged")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, importJobKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_portfolio_import_f66")
+}
+
+model BitlishortenerAffiliateMarketplaceF67 {
+  id                String   @id @default(cuid())
+  tenantId          String
+  idempotencyKey    String?
+  programKey        String
+  nicheTag          String   @default("saas")
+  verifiedGmvCents  Int      @default(0)
+  minPayoutRating   Float    @default(4.5)
+  optInEnabled      Boolean  @default(true)
+  status            String   @default("listed")
+  payloadJson       Json
+  auditChecksum     String
+  version           Int      @default(1)
+  createdBy         String
+  updatedBy         String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([tenantId, programKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_affiliate_marketplace_f67")
+}
+
+model BitlishortenerAgencyWorkspacesF68 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  agencyKey       String
+  clientCount     Int      @default(0)
+  billingTier     String   @default("agency_199")
+  monthlyCents    Int      @default(19900)
+  status          String   @default("active")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, agencyKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_agency_workspaces_f68")
+}
+
+model BitlishortenerOgPreviewCardsF69 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  cardKey         String
+  title           String
+  ogVersion       Int      @default(1)
+  cdnUrl          String
+  digestSha256    String
+  status          String   @default("published")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, cardKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_og_preview_cards_f69")
+}
+
+model BitlishortenerMcpServerOpsF70 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  toolPolicyKey   String
+  allowedScopes   String
+  maxCallsPerMin  Int      @default(60)
+  attestationSig  String
+  status          String   @default("active")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, toolPolicyKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_mcp_server_ops_f70")
+}

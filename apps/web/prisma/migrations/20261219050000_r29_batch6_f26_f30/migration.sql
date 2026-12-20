@@ -1,0 +1,111 @@
+-- Idempotent migration for R29 Batch 6 (R29-F26..R29-F30)
+
+CREATE TABLE IF NOT EXISTS `bitlishortener_comms_delivery_log_f26` (
+  `id` VARCHAR(191) NOT NULL,
+  `tenantId` VARCHAR(191) NOT NULL,
+  `idempotencyKey` VARCHAR(191) NULL,
+  `messageKey` VARCHAR(191) NOT NULL,
+  `senderDomain` VARCHAR(191) NOT NULL,
+  `dkimSelector` VARCHAR(191) NOT NULL DEFAULT 's1',
+  `direction` VARCHAR(191) NOT NULL DEFAULT 'outbound',
+  `deliveryState` VARCHAR(191) NOT NULL DEFAULT 'queued',
+  `status` VARCHAR(191) NOT NULL DEFAULT 'active',
+  `payloadJson` JSON NOT NULL,
+  `auditChecksum` VARCHAR(191) NOT NULL,
+  `version` INT NOT NULL DEFAULT 1,
+  `createdBy` VARCHAR(191) NOT NULL,
+  `updatedBy` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE INDEX `bitlishortener_comms_f26_tenant_msg_key`(`tenantId`, `messageKey`),
+  UNIQUE INDEX `bitlishortener_comms_f26_tenant_idemp_key`(`tenantId`, `idempotencyKey`),
+  INDEX `bitlishortener_comms_f26_tenant_status_idx`(`tenantId`, `status`, `updatedAt`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `bitlishortener_enterprise_scim_sync_f27` (
+  `id` VARCHAR(191) NOT NULL,
+  `tenantId` VARCHAR(191) NOT NULL,
+  `idempotencyKey` VARCHAR(191) NULL,
+  `connectionKey` VARCHAR(191) NOT NULL,
+  `protocol` VARCHAR(191) NOT NULL DEFAULT 'oidc',
+  `scimGroupId` VARCHAR(191) NOT NULL,
+  `mappedRole` VARCHAR(191) NOT NULL DEFAULT 'member',
+  `status` VARCHAR(191) NOT NULL DEFAULT 'active',
+  `payloadJson` JSON NOT NULL,
+  `auditChecksum` VARCHAR(191) NOT NULL,
+  `version` INT NOT NULL DEFAULT 1,
+  `createdBy` VARCHAR(191) NOT NULL,
+  `updatedBy` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE INDEX `bitlishortener_scim_f27_tenant_conn_key`(`tenantId`, `connectionKey`),
+  UNIQUE INDEX `bitlishortener_scim_f27_tenant_idemp_key`(`tenantId`, `idempotencyKey`),
+  INDEX `bitlishortener_scim_f27_tenant_status_idx`(`tenantId`, `status`, `updatedAt`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `bitlishortener_graph_sync_entities_f28` (
+  `id` VARCHAR(191) NOT NULL,
+  `tenantId` VARCHAR(191) NOT NULL,
+  `idempotencyKey` VARCHAR(191) NULL,
+  `entityKey` VARCHAR(191) NOT NULL,
+  `entityType` VARCHAR(191) NOT NULL DEFAULT 'concept',
+  `hopDepth` INT NOT NULL DEFAULT 2,
+  `status` VARCHAR(191) NOT NULL DEFAULT 'active',
+  `payloadJson` JSON NOT NULL,
+  `auditChecksum` VARCHAR(191) NOT NULL,
+  `version` INT NOT NULL DEFAULT 1,
+  `createdBy` VARCHAR(191) NOT NULL,
+  `updatedBy` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE INDEX `bitlishortener_graph_f28_tenant_entity_key`(`tenantId`, `entityKey`),
+  UNIQUE INDEX `bitlishortener_graph_f28_tenant_idemp_key`(`tenantId`, `idempotencyKey`),
+  INDEX `bitlishortener_graph_f28_tenant_status_idx`(`tenantId`, `status`, `updatedAt`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `bitlishortener_audio_media_sessions_f29` (
+  `id` VARCHAR(191) NOT NULL,
+  `tenantId` VARCHAR(191) NOT NULL,
+  `idempotencyKey` VARCHAR(191) NULL,
+  `sessionKey` VARCHAR(191) NOT NULL,
+  `locale` VARCHAR(191) NOT NULL DEFAULT 'en-US',
+  `codec` VARCHAR(191) NOT NULL DEFAULT 'opus',
+  `vadEnabled` BOOLEAN NOT NULL DEFAULT true,
+  `status` VARCHAR(191) NOT NULL DEFAULT 'active',
+  `payloadJson` JSON NOT NULL,
+  `auditChecksum` VARCHAR(191) NOT NULL,
+  `version` INT NOT NULL DEFAULT 1,
+  `createdBy` VARCHAR(191) NOT NULL,
+  `updatedBy` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE INDEX `bitlishortener_audio_f29_tenant_session_key`(`tenantId`, `sessionKey`),
+  UNIQUE INDEX `bitlishortener_audio_f29_tenant_idemp_key`(`tenantId`, `idempotencyKey`),
+  INDEX `bitlishortener_audio_f29_tenant_status_idx`(`tenantId`, `status`, `updatedAt`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `bitlishortener_ocr_extraction_jobs_f30` (
+  `id` VARCHAR(191) NOT NULL,
+  `tenantId` VARCHAR(191) NOT NULL,
+  `idempotencyKey` VARCHAR(191) NULL,
+  `jobKey` VARCHAR(191) NOT NULL,
+  `engineTier` VARCHAR(191) NOT NULL DEFAULT 'tesseract',
+  `pageCount` INT NOT NULL DEFAULT 1,
+  `jobState` VARCHAR(191) NOT NULL DEFAULT 'queued',
+  `status` VARCHAR(191) NOT NULL DEFAULT 'active',
+  `payloadJson` JSON NOT NULL,
+  `auditChecksum` VARCHAR(191) NOT NULL,
+  `version` INT NOT NULL DEFAULT 1,
+  `createdBy` VARCHAR(191) NOT NULL,
+  `updatedBy` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE INDEX `bitlishortener_ocr_f30_tenant_job_key`(`tenantId`, `jobKey`),
+  UNIQUE INDEX `bitlishortener_ocr_f30_tenant_idemp_key`(`tenantId`, `idempotencyKey`),
+  INDEX `bitlishortener_ocr_f30_tenant_status_idx`(`tenantId`, `status`, `updatedAt`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

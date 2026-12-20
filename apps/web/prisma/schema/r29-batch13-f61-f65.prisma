@@ -1,0 +1,116 @@
+model BitlishortenerPartnerOnboardingF61 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  sequenceKey     String
+  channel         String   @default("r25_email_drip")
+  stepCount       Int      @default(3)
+  gdprOptOutToken String
+  status          String   @default("active")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, sequenceKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_partner_onboarding_f61")
+}
+
+model BitlishortenerLinkRotMonitorF62 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  monitorKey      String
+  primaryUrl      String
+  fallbackUrl     String
+  lastHttpStatus  Int      @default(200)
+  rerouted        Boolean  @default(false)
+  status          String   @default("healthy")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, monitorKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_link_rot_monitor_f62")
+}
+
+model BitlishortenerUtmGovernanceF63 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  policyKey       String
+  allowedSources  String
+  lowercaseForce  Boolean  @default(true)
+  cleanRatePct    Float    @default(100)
+  status          String   @default("active")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, policyKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_utm_governance_f63")
+}
+
+model BitlishortenerPartnerAssetKitF64 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  kitKey          String
+  kitVersion      String   @default("v1.0.0")
+  assetCount      Int      @default(0)
+  bundleSha256    String
+  status          String   @default("published")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, kitKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_partner_asset_kit_f64")
+}
+
+model BitlishortenerGatedLinksF65 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  linkKey         String
+  passwordHash    String
+  clickCap        Int      @default(1000)
+  allowedCountries String  @default("US,IN,GB")
+  expiresAtIso    String
+  status          String   @default("active")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, linkKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_gated_links_f65")
+}
