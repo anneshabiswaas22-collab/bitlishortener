@@ -1,4 +1,5 @@
 import { getOwnedLinkImageKey } from "@/lib/api/links/get-owned-link-image-key";
+import { resetDestinationHealth } from "@/lib/api/links/health";
 import { prisma } from "@/lib/prisma";
 import { isNotHostedImage, storage } from "@/lib/storage";
 import { recordLink } from "@/lib/tinybird";
@@ -25,6 +26,8 @@ export async function updateLink({
   updatedLink,
 }: {
   oldLink: {
+    url: string;
+    expiresAt: Date | null;
     domain: string;
     key: string;
     image?: string | null;
@@ -85,6 +88,12 @@ export async function updateLink({
     },
     data: {
       ...rest,
+      ...(oldLink.url !== url && resetDestinationHealth),
+      // Recheck promptly when an owner shortens the expiry window.
+      ...(oldLink.expiresAt?.getTime() !==
+        (expiresAt ? new Date(expiresAt).getTime() : undefined) && {
+        lastCheckedAt: null,
+      }),
       key,
       shortLink: linkConstructorSimple({
         domain: updatedLink.domain,

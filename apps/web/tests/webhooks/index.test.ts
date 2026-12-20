@@ -4,6 +4,7 @@ import { sendWebhooks } from "@/lib/webhook/qstash";
 import { samplePayload } from "@/lib/webhook/sample-events/payload";
 import {
   clickWebhookEventSchema,
+  healthWebhookEventSchema,
   leadWebhookEventSchema,
   saleWebhookEventSchema,
 } from "@/lib/webhook/schemas";
@@ -35,6 +36,8 @@ const eventSchemas: Record<WebhookTrigger, z.ZodSchema> = {
   "link.created": linkEventSchema,
   "link.updated": linkEventSchema,
   "link.deleted": linkEventSchema,
+  "link.broken": healthWebhookEventSchema,
+  "link.expiring": healthWebhookEventSchema,
   "link.clicked": clickWebhookEventSchema,
   "lead.created": leadWebhookEventSchemaExtended,
   "sale.created": saleWebhookEventSchemaExtended,

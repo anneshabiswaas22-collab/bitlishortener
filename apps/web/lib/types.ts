@@ -65,7 +65,14 @@ import {
 import { workspacePreferencesSchema } from "./zod/schemas/workspace-preferences";
 import { workspaceUserSchema } from "./zod/schemas/workspaces";
 
-export type LinkProps = Omit<Link, "saleAmount"> & {
+export type LinkProps = Omit<
+  Link,
+  | "saleAmount"
+  | "brokenEmailSent"
+  | "brokenWebhookSent"
+  | "expiryEmailSentFor"
+  | "expiryWebhookSentFor"
+> & {
   saleAmount: number;
 };
 
@@ -99,6 +106,7 @@ export interface RedisLinkProps {
   rewrite?: boolean;
   expiresAt?: Date;
   expiredUrl?: string;
+  fallbackOnFailure?: boolean;
   disabledAt?: Date;
   ios?: string;
   android?: string;

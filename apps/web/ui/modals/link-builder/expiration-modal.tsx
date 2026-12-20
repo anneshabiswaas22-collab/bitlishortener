@@ -1,3 +1,6 @@
+import { isWebDestination } from "@/lib/api/links/health";
+import { getPlanCapabilities } from "@/lib/plan-capabilities";
+import useWorkspace from "@/lib/swr/use-workspace";
 import { LinkFormData } from "@/ui/links/link-builder/link-builder-provider";
 import { useLinkBuilderKeyboardShortcut } from "@/ui/links/link-builder/use-link-builder-keyboard-shortcut";
 import { ProBadgeTooltip } from "@/ui/shared/pro-badge-tooltip";
@@ -23,7 +26,7 @@ import {
 } from "react";
 import { useForm, useFormContext, useWatch } from "react-hook-form";
 
-function ExpirationModal({
+export function ExpirationModal({
   showExpirationModal,
   setShowExpirationModal,
 }: {
@@ -32,6 +35,8 @@ function ExpirationModal({
 }) {
   const { isMobile } = useMediaQuery();
   const id = useId();
+  const { plan } = useWorkspace();
+  const { canMonitorLinks } = getPlanCapabilities(plan);
 
   const {
     watch: watchParent,
@@ -39,6 +44,13 @@ function ExpirationModal({
     setValue: setValueParent,
   } = useFormContext<LinkFormData>();
 
+  const [lastCheckedAt, lastStatusCode, healthStatus, existingFallback] =
+    watchParent([
+      "lastCheckedAt",
+      "lastStatusCode",
+      "healthStatus",
+      "fallbackOnFailure",
+    ]);
   const {
     watch,
     register,
@@ -46,14 +58,20 @@ function ExpirationModal({
     reset,
     formState: { isDirty, errors },
     handleSubmit,
-  } = useForm<Pick<LinkFormData, "expiresAt" | "expiredUrl">>({
+  } = useForm<
+    Pick<LinkFormData, "expiresAt" | "expiredUrl" | "fallbackOnFailure">
+  >({
     values: {
       expiresAt: getValuesParent("expiresAt"),
       expiredUrl: getValuesParent("expiredUrl"),
+      fallbackOnFailure: existingFallback ?? false,
     },
   });
 
-  const [expiresAt] = watch(["expiresAt", "expiredUrl"]);
+  const [expiresAt, fallbackOnFailure] = watch([
+    "expiresAt",
+    "fallbackOnFailure",
+  ]);
   const expiresAtParent = watchParent("expiresAt");
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -81,7 +99,12 @@ function ExpirationModal({
             setValueParent("expiresAt", data.expiresAt, {
               shouldDirty: true,
             });
-            setValueParent("expiredUrl", data.expiredUrl, {
+            setValueParent(
+              "fallbackOnFailure",
+              canMonitorLinks && data.fallbackOnFailure,
+              { shouldDirty: true },
+            );
+            setValueParent("expiredUrl", data.expiredUrl || null, {
               shouldDirty: true,
             });
             setShowExpirationModal(false);
@@ -90,7 +113,7 @@ function ExpirationModal({
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h3 className="text-lg font-medium">Link Expiration</h3>
+            <h3 className="text-lg font-medium">Expiration and health</h3>
             <ProBadgeTooltip content="Set an expiration date for your links – after which it won't be accessible. [Learn more.](https://dub.co/help/article/link-expiration)" />
           </div>
           <div className="max-md:hidden">
@@ -130,7 +153,7 @@ function ExpirationModal({
               htmlFor={`${id}-expiredUrl`}
               className="block text-sm font-medium text-neutral-700"
             >
-              Expiration URL
+              Expiration or fallback URL
             </label>
             <InfoTooltip content="Redirect users to a specific URL when the link has expired. [Learn more.](https://dub.co/help/article/link-expiration#setting-a-custom-expiration-url)" />
           </div>
@@ -145,7 +168,13 @@ function ExpirationModal({
                   ? "border-red-300 pr-10 text-red-900 placeholder-red-300 focus:border-red-500 focus:ring-red-500"
                   : "border-neutral-300 text-neutral-900 placeholder-neutral-400 focus:border-neutral-500 focus:ring-neutral-500"
               } block w-full rounded-md focus:outline-none sm:text-sm`}
-              {...register("expiredUrl")}
+              aria-invalid={!!errors.expiredUrl}
+              {...register("expiredUrl", {
+                validate: (value) =>
+                  !fallbackOnFailure ||
+                  (!!value && isWebDestination(value)) ||
+                  "Enter a fallback URL starting with https:// or http://.",
+              })}
             />
           </div>
         </div>
@@ -158,19 +187,61 @@ function ExpirationModal({
           Set a default expiration URL for your domain
         </a>
 
+        {errors.expiredUrl && (
+          <p role="alert" className="mt-1 text-xs text-red-600">
+            {errors.expiredUrl.message}
+          </p>
+        )}
+        <div className="mt-4 rounded-lg border border-neutral-200 p-3">
+          <label className="flex items-center gap-2 text-sm font-medium text-neutral-800">
+            <input
+              type="checkbox"
+              className="rounded border-neutral-300"
+              disabled={!canMonitorLinks && !existingFallback}
+              {...register("fallbackOnFailure")}
+            />
+            Use this URL if the destination is down
+          </label>
+          <p className="mt-2 text-xs leading-5 text-neutral-600">
+            {canMonitorLinks
+              ? "We check the primary URL every six hours. Owners get email alerts for HTTP errors and within 72 hours of expiration. Fallback works without an expiration date."
+              : "Upgrade to Pro for link monitoring, email alerts and automatic fallback."}
+          </p>
+          {canMonitorLinks && lastCheckedAt && (
+            <p
+              className={cn(
+                "mt-2 text-xs font-medium",
+                healthStatus === "broken" ? "text-red-700" : "text-neutral-700",
+              )}
+            >
+              {healthStatus === "unknown"
+                ? "No HTTP check"
+                : healthStatus === "healthy"
+                  ? "Healthy"
+                  : healthStatus === "broken"
+                    ? "Broken"
+                    : "Unreachable"}
+              {lastStatusCode && ` · HTTP ${lastStatusCode}`} ·{" "}
+              {formatDateTime(new Date(lastCheckedAt))}
+            </p>
+          )}
+        </div>
         <div className="mt-6 flex items-center justify-between">
           <div>
-            {Boolean(expiresAtParent) && (
+            {Boolean(expiresAtParent || existingFallback) && (
               <button
                 type="button"
                 className="text-xs font-medium text-neutral-700 transition-colors hover:text-neutral-950"
                 onClick={() => {
                   setValueParent("expiresAt", null, { shouldDirty: true });
                   setValueParent("expiredUrl", null, { shouldDirty: true });
+                  setValueParent("fallbackOnFailure", false, {
+                    shouldDirty: true,
+                  });
                   setShowExpirationModal(false);
                 }}
               >
-                Remove expiration
+                Clear settings
               </button>
             )}
           </div>
@@ -188,7 +259,7 @@ function ExpirationModal({
             <Button
               type="submit"
               variant="primary"
-              text={expiresAtParent ? "Save" : "Add expiration"}
+              text="Save"
               className="h-9 w-fit"
               disabled={!isDirty}
             />
@@ -201,10 +272,15 @@ function ExpirationModal({
 
 export function getExpirationLabel({
   expiresAt,
-}: Pick<LinkFormData, "expiresAt">) {
+  fallbackOnFailure,
+  healthStatus,
+}: Pick<LinkFormData, "expiresAt"> &
+  Partial<Pick<LinkFormData, "fallbackOnFailure" | "healthStatus">>) {
+  if (healthStatus === "broken") return "Broken link";
+  if (fallbackOnFailure && !expiresAt) return "Fallback enabled";
   return expiresAt
     ? formatDateTime(expiresAt, { year: undefined })
-    : "Expiration";
+    : "Expiration & health";
 }
 
 function ExpirationButton({
@@ -213,17 +289,24 @@ function ExpirationButton({
   setShowExpirationModal: Dispatch<SetStateAction<boolean>>;
 }) {
   const { control } = useFormContext<LinkFormData>();
-  const expiresAt = useWatch({ control, name: "expiresAt" });
+  const [expiresAt, fallbackOnFailure, healthStatus] = useWatch({
+    control,
+    name: ["expiresAt", "fallbackOnFailure", "healthStatus"],
+  });
 
   useLinkBuilderKeyboardShortcut("e", () => setShowExpirationModal(true));
 
   return (
     <Button
       variant="secondary"
-      text={getExpirationLabel({ expiresAt })}
+      text={getExpirationLabel({ expiresAt, fallbackOnFailure, healthStatus })}
       icon={
         <CircleHalfDottedClock
-          className={cn("size-4", expiresAt && "text-blue-500")}
+          className={cn(
+            "size-4",
+            (expiresAt || fallbackOnFailure) && "text-blue-500",
+            healthStatus === "broken" && "text-red-600",
+          )}
         />
       }
       className="h-8 w-fit gap-1.5 px-2.5 text-xs font-medium text-neutral-700"

@@ -1,3 +1,10 @@
+enum LinkHealthStatus {
+  unknown
+  healthy
+  broken
+  unreachable
+}
+
 model Link {
   id              String    @id
   domain          String // domain of the link (e.g. dub.sh) – also stored on Redis
@@ -8,6 +15,17 @@ model Link {
   expiresAt       DateTime? // when the link expires – stored on Redis via ttl
   expiredUrl      String?   @db.Text // URL to redirect the user to when the link is expired
   disabledAt      DateTime? // when the link was disabled
+  // Health checks are independent of user edits and link expiry.
+  lastCheckedAt     DateTime?
+  lastStatusCode    Int?
+  healthStatus      LinkHealthStatus @default(unknown)
+  fallbackOnFailure Boolean          @default(false)
+  // Track delivery independently so one failing channel does not repeat the other.
+  brokenEmailSent      Boolean   @default(false)
+  brokenWebhookSent    Boolean   @default(false)
+  expiryEmailSentFor   DateTime?
+  expiryWebhookSentFor DateTime?
+
   password        String? // password to access the link
   trackConversion Boolean   @default(false) // whether to track conversions or not
   proxy           Boolean   @default(false) // Proxy to use custom OG tags (stored on redis) – if false, will use OG tags from target url
@@ -88,6 +106,7 @@ model Link {
   @@index([projectId, url(length: 500)]) // for upserting a link by URL
   @@index([projectId, folderId, archived, createdAt(sort: Desc)]) // most getLinksForWorkspace queries
   @@index([domain, createdAt]) // for bulk link deletion workflows (by domain) + deleting old short-lived links
+  @@index([archived, disabledAt, lastCheckedAt, id]) // oldest due links first
   @@index(folderId) // used in /api/folders
   @@index(userId) // for relation to User table, used in /api/cron/cleanup/e2e-tests too
 }

@@ -1,4 +1,5 @@
 import { verifyFolderAccess } from "@/lib/folder/permissions";
+import { getPlanCapabilities } from "@/lib/plan-capabilities";
 import { checkIfUserExists, getRandomKey } from "@/lib/planetscale";
 import { prisma } from "@/lib/prisma";
 import { isNotHostedImage } from "@/lib/storage";
@@ -17,6 +18,11 @@ import {
 } from "@dub/utils";
 import { Project, WorkspaceRole } from "@prisma/client";
 import { combineTagIds } from "../tags/combine-tag-ids";
+import {
+  resetDestinationHealth,
+  resetExpiryAlerts,
+  validHealthFallback,
+} from "./health";
 import { maliciousLinkCheck } from "./malicious-link-check";
 import {
   businessFeaturesCheck,
@@ -112,6 +118,17 @@ export async function processLink<T extends Record<string, any>>({
     };
   }
 
+  if (
+    payload.fallbackOnFailure &&
+    !getPlanCapabilities(workspace?.plan).canMonitorLinks
+  ) {
+    return {
+      link: payload,
+      error: "Link health fallback requires Pro or higher.",
+      code: "forbidden",
+    };
+  }
+
   const domains = workspace
     ? await prisma.domain.findMany({
         where: { projectId: workspace.id },
@@ -190,7 +207,12 @@ export async function processLink<T extends Record<string, any>>({
     }
 
     const isMaliciousLink = await maliciousLinkCheck(url);
-    if (isMaliciousLink) {
+    if (
+      isMaliciousLink ||
+      (payload.fallbackOnFailure &&
+        expiredUrl &&
+        (await maliciousLinkCheck(expiredUrl)))
+    ) {
       return {
         link: payload,
         error: "Malicious URL detected",
@@ -215,8 +237,12 @@ export async function processLink<T extends Record<string, any>>({
     if (
       key !== "_root" &&
       allowedHostnames &&
-      !allowedHostnames.includes(urlDomain) &&
-      !allowedHostnames.includes(apexDomain)
+      ((!allowedHostnames.includes(urlDomain) &&
+        !allowedHostnames.includes(apexDomain)) ||
+        (payload.fallbackOnFailure &&
+          expiredUrl &&
+          !allowedHostnames.includes(getDomainWithoutWWW(expiredUrl) || "") &&
+          !allowedHostnames.includes(getApexDomain(expiredUrl))))
     ) {
       return {
         link: payload,
@@ -499,6 +525,27 @@ export async function processLink<T extends Record<string, any>>({
         };
       }
     }
+  }
+
+  if (
+    payload.fallbackOnFailure &&
+    !validHealthFallback({ domain, key, url, expiredUrl })
+  ) {
+    return {
+      link: payload,
+      error:
+        "Use an HTTP(S) destination and a different fallback URL that does not point to this short link.",
+      code: "unprocessable_entity",
+    };
+  }
+
+  // PATCH and upsert merge stored fields into the input. Never write a
+  // stale snapshot of monitoring results over a check that just finished.
+  for (const field of Object.keys({
+    ...resetDestinationHealth,
+    ...resetExpiryAlerts,
+  })) {
+    delete payload[field];
   }
 
   if (testCompletedAt) {

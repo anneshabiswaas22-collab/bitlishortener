@@ -1,6 +1,10 @@
 import { DubApiError } from "@/lib/api/errors";
 import { linkCache } from "@/lib/api/links/cache";
 import { getLinkOrThrow } from "@/lib/api/links/get-link-or-throw";
+import {
+  resetDestinationHealth,
+  resetExpiryAlerts,
+} from "@/lib/api/links/health";
 import { normalizeWorkspaceId } from "@/lib/api/workspaces/workspace-id";
 import { withWorkspace } from "@/lib/auth";
 import { verifyFolderAccess } from "@/lib/folder/permissions";
@@ -88,6 +92,9 @@ export const POST = withWorkspace(
       },
       data: {
         projectId: newWorkspaceId,
+        ...resetDestinationHealth,
+        ...resetExpiryAlerts,
+        fallbackOnFailure: false,
         // reset all stats, tags, and folder when transferring link
         clicks: 0,
         leads: 0,

@@ -28,6 +28,10 @@ export const transformLink = (
     webhooks,
     dashboard,
     // hide undocumented fields from the API response for now
+    brokenEmailSent,
+    brokenWebhookSent,
+    expiryEmailSentFor,
+    expiryWebhookSentFor,
     lastLeadAt,
     lastConversionAt,
     ...rest

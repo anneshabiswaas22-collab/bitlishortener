@@ -82,13 +82,18 @@ export const MOBILE_MORE_ITEMS: MoreItem[] = [
   {
     key: "expiresAt",
     icon: CircleHalfDottedClock,
-    label: "Link Expiration",
+    label: "Expiration and health",
     badgeLabel: getExpirationLabel,
     description:
-      "Set an expiration date for your links – after which it won't be accessible.",
+      "Set an expiration date, check destination health or enable a fallback URL.",
     learnMoreUrl: "https://dub.co/help/article/link-expiration",
     shortcutKey: "e",
-    enabled: (data) => Boolean(data.expiresAt),
+    enabled: (data) => Boolean(data.expiresAt || data.fallbackOnFailure),
+    remove: (setValue) => {
+      setValue("expiresAt", null, { shouldDirty: true });
+      setValue("expiredUrl", null, { shouldDirty: true });
+      setValue("fallbackOnFailure", false, { shouldDirty: true });
+    },
     type: "modal",
   },
   {

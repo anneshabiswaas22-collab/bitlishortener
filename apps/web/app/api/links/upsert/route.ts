@@ -146,6 +146,8 @@ export const PUT = withWorkspace(
       try {
         const response = await updateLink({
           oldLink: {
+            url: link.url,
+            expiresAt: link.expiresAt,
             domain: link.domain,
             key: link.key,
             image: link.image,

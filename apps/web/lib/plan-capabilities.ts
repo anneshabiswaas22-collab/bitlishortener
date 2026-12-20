@@ -1,10 +1,22 @@
 import { WorkspaceProps } from "@/lib/types";
 
+export const LINK_MONITORING_PLANS = [
+  "pro",
+  "business",
+  "business plus",
+  "business extra",
+  "business max",
+  "agency",
+  "advanced",
+  "enterprise",
+];
+
 // Get the capabilities of a workspace based on the plan
 export const getPlanCapabilities = (
   plan: WorkspaceProps["plan"] | undefined | string,
 ) => {
   return {
+    canMonitorLinks: !!plan && LINK_MONITORING_PLANS.includes(plan),
     canAddFolder: !!plan && !["free"].includes(plan),
     canManageFolderPermissions: !!plan && !["free", "pro"].includes(plan), // default access level is write
     canManageCustomers: !!plan && !["free", "pro"].includes(plan),

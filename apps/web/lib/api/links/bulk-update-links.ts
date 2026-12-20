@@ -1,3 +1,4 @@
+import { resetDestinationHealth } from "@/lib/api/links/health";
 import { prisma } from "@/lib/prisma";
 import { isNotHostedImage, storage } from "@/lib/storage";
 import { bulkUpdateLinksBodySchema } from "@/lib/zod/schemas/links";
@@ -49,6 +50,8 @@ export async function bulkUpdateLinks(
         },
         data: {
           ...rest,
+          ...(url !== undefined && resetDestinationHealth),
+          ...(expiresAt !== undefined && { lastCheckedAt: null }),
           url,
           proxy,
           title: title ? truncate(title, 120) : title,
