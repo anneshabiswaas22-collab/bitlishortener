@@ -52,23 +52,30 @@ jobs:
       - name: Lint Stripe extension
         run: pnpm --dir packages/stripe-app lint
 
-      - name: Run service-independent web unit tests
-        working-directory: apps/web
-        run: |
-          pnpm exec vitest run --no-file-parallelism \
-            tests/misc/base64.test.ts \
-            tests/misc/create-id.test.ts \
-            tests/misc/format-percentage.test.ts \
-            tests/misc/ip-cidr.test.ts \
-            tests/misc/normalize-email.test.ts \
-            tests/misc/process-in-batches.test.ts \
-            tests/misc/safe-decode-uri-component.test.ts \
-            tests/misc/smart-truncate.test.ts
-
       - name: Generate and validate Prisma client and schema
         run: |
           pnpm --filter web prisma:generate
           pnpm --filter web exec prisma validate --schema=./prisma/schema
+
+      - name: Run service-independent web unit tests
+        working-directory: apps/web
+        run: |
+          pnpm exec vitest run --no-file-parallelism \
+            tests/email tests/misc tests/openapi tests/stripe tests/tokens \
+            tests/analytics/advanced-filter-helpers.test.ts \
+            tests/analytics/export-analytics-to-zip.test.ts \
+            tests/analytics/get-start-end-dates.test.ts \
+            tests/analytics/metadata-query-parser.test.ts \
+            tests/analytics/tinybird-timeout.test.ts \
+            tests/analytics/verify-installation.test.ts \
+            tests/redirects/get-final-url.test.ts \
+            tests/redirects/parse.test.ts \
+            tests/tracks/track-lead-payload.test.ts
+
+      - name: Check the CLI
+        run: |
+          pnpm --filter dub-cli typecheck
+          pnpm --filter dub-cli test
 
       - name: Check TypeScript
         run: |

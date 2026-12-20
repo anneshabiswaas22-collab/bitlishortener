@@ -183,6 +183,22 @@ test("POST /utm – existing name", async ({ api }) => {
   }
 });
 
+test("POST /utm – concurrent creates with the same name", async ({ api }) => {
+  const name = randomName("utm");
+  const responses = await Promise.all([
+    createUtmTemplate(api, { name }),
+    createUtmTemplate(api, { name }),
+  ]);
+
+  try {
+    expect(responses.map(({ status }) => status).sort()).toEqual([201, 409]);
+  } finally {
+    for (const { status, data } of responses) {
+      if (status === 201) await deleteUtmTemplate(api, data.id);
+    }
+  }
+});
+
 test("GET /utm", async ({ api }) => {
   let id: string | undefined;
 
@@ -206,7 +222,12 @@ test("GET /utm", async ({ api }) => {
           name: created.name,
           utm_source: "google",
           utm_medium: "cpc",
-          user: expect.objectContaining({ id: created.userId }),
+          user: {
+            id: created.userId,
+            name: expect.any(String),
+            email: expect.any(String),
+            image: null,
+          },
         }),
       ]),
     );
@@ -266,6 +287,33 @@ test("PATCH /utm/{id} – not found", async ({ api }) => {
       message: "Template not found.",
     }),
   );
+});
+
+test("PATCH /utm/{id} – updates only the supplied fields", async ({ api }) => {
+  let id: string | undefined;
+
+  try {
+    const { data: created } = await createUtmTemplate(api, {
+      utm_source: "google",
+      utm_medium: "cpc",
+    });
+    id = created.id;
+
+    const { status, data } = await api.patch<UtmTemplateResponse>(
+      `/api/utm/${id}`,
+      { utm_campaign: "launch", utm_medium: " " },
+    );
+
+    expect(status).toBe(200);
+    expect(data).toMatchObject({
+      name: created.name,
+      utm_source: "google",
+      utm_medium: null,
+      utm_campaign: "launch",
+    });
+  } finally {
+    await deleteUtmTemplate(api, id);
+  }
 });
 
 test("DELETE /utm/{id}", async ({ api }) => {

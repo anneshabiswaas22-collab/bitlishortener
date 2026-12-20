@@ -8,7 +8,7 @@ export const parse = (req: NextRequest) => {
   let path = req.nextUrl.pathname;
 
   // remove www. from domain and convert to lowercase
-  domain = domain.replace(/^www./, "").toLowerCase();
+  domain = domain.toLowerCase().replace(/^www\./, "");
 
   if (DOMAIN_REDIRECTS[domain]) {
     domain = DOMAIN_REDIRECTS[domain];

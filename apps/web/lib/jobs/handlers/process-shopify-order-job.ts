@@ -1,5 +1,9 @@
 import { captureWebhookLog } from "@/lib/api-logs/capture-webhook-log";
 import { logger } from "@/lib/axiom/server";
+import {
+  RetryableShopifyOrderError,
+  ShopifyError,
+} from "@/lib/integrations/shopify/error";
 import { processShopifyOrder } from "@/lib/integrations/shopify/process-order";
 import { shopifyOrderSchema } from "@/lib/integrations/shopify/schema";
 import { prisma } from "@/lib/prisma";
@@ -38,30 +42,38 @@ export const processShopifyOrderJob = defineJob({
       userAgent: "Shopify Order Job",
     };
 
+    // A logging failure must not change whether the job is acknowledged.
+    const logOutcome = (statusCode: number, responseBody: unknown) =>
+      Promise.allSettled([
+        captureWebhookLog({
+          ...requestLog,
+          statusCode,
+          duration: Date.now() - startTime,
+          responseBody,
+        }),
+        logger.flush(),
+      ]);
+
+    let result: Awaited<ReturnType<typeof processShopifyOrder>>;
     try {
-      const result = await processShopifyOrder({
+      result = await processShopifyOrder({
         order,
         workspace,
         clickId,
       });
-
-      await logger.flush();
-
-      await captureWebhookLog({
-        ...requestLog,
-        statusCode: 200,
-        duration: Date.now() - startTime,
-        responseBody: result,
-      });
     } catch (error) {
-      await captureWebhookLog({
-        ...requestLog,
-        statusCode: 400,
-        duration: Date.now() - startTime,
-        responseBody: serializeError(error),
-      });
+      await logOutcome(
+        error instanceof ShopifyError ? 400 : 500,
+        serializeError(error),
+      );
 
-      await logger.flush();
+      // Retry failures identified before writing customer or sale data.
+      if (error instanceof RetryableShopifyOrderError) {
+        throw error;
+      }
+      return;
     }
+
+    await logOutcome(200, result);
   },
 });

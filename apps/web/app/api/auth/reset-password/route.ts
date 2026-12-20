@@ -87,6 +87,7 @@ export async function POST(req: NextRequest) {
         },
         data: {
           passwordHash: await hashPassword(password),
+          invalidLoginAttempts: 0,
           lockedAt: null, // Unlock the account after a successful password reset
           ...(!user.emailVerified && { emailVerified: new Date() }), // Mark the email as verified
         },

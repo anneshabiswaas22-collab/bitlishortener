@@ -8,3 +8,7 @@ export class ShopifyError extends Error {
     Object.setPrototypeOf(this, new.target.prototype);
   }
 }
+
+export class RetryableShopifyOrderError extends Error {
+  readonly name = "RetryableShopifyOrderError";
+}

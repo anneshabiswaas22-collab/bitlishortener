@@ -1,8 +1,9 @@
 import { createId } from "@/lib/api/create-id";
+import { hashToken } from "@/lib/auth/hash-token";
 import { prisma } from "@/lib/prisma";
 import { expect } from "@playwright/test";
-import { randomName } from "../../utils";
-import { test } from "../fixtures";
+import { apiError, randomName } from "../../utils";
+import { createBearerApiClient, test } from "../fixtures";
 
 test("GET /workspaces/{idOrSlug}/users – sorted by ProjectUsers createdAt asc", async ({
   api,
@@ -67,5 +68,55 @@ test("GET /workspaces/{idOrSlug}/users – sorted by ProjectUsers createdAt asc"
     await Promise.all(
       userIds.map((id) => prisma.user.delete({ where: { id } })),
     );
+  }
+});
+
+test("PATCH /workspaces/{idOrSlug}/users – keeps the workspace owned", async ({
+  playwright,
+  workspace,
+}) => {
+  const { userId } = await prisma.projectUsers.findFirstOrThrow({
+    where: { projectId: workspace.id, role: "owner" },
+  });
+  const token = `dub_${randomName("test-owner", 24)}`;
+  const testWorkspace = await prisma.project.create({
+    data: {
+      id: createId({ prefix: "ws_" }),
+      slug: randomName("test-ownership"),
+      name: "Test ownership",
+      billingCycleStart: 1,
+      users: { create: { userId, role: "owner" } },
+      restrictedTokens: {
+        create: {
+          name: "Test owner token",
+          userId,
+          hashedKey: await hashToken(token),
+          partialKey: token.slice(-4),
+          scopes: "apis.all",
+        },
+      },
+    },
+  });
+  const { api, dispose } = await createBearerApiClient({ playwright, token });
+
+  try {
+    const path = `/api/workspaces/${testWorkspace.id}/users`;
+    expect(await api.patch(path, { userId, role: "member" })).toEqual(
+      apiError({
+        code: "bad_request",
+        message:
+          "Cannot remove owner from workspace. Please transfer ownership to another user first.",
+      }),
+    );
+
+    const membership = await prisma.projectUsers.findUniqueOrThrow({
+      where: {
+        userId_projectId: { userId, projectId: testWorkspace.id },
+      },
+    });
+    expect(membership.role).toBe("owner");
+  } finally {
+    await dispose();
+    await prisma.project.delete({ where: { id: testWorkspace.id } });
   }
 });

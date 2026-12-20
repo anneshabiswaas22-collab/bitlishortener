@@ -1,14 +1,25 @@
 import { getConfig } from "@/utils/config";
 import { handleError } from "@/utils/handle-error";
-import { Command } from "commander";
+import { Command, InvalidArgumentError } from "commander";
 import { Dub } from "dub";
 import ora from "ora";
 
 export const links = new Command()
   .command("links")
   .description("Search for links in your Dub workspace")
-  .option("-s, --search [search]", "Search term to filter links by")
-  .option("-l, --limit [limit]", "Number of links to fetch")
+  .option("-s, --search <search>", "Search term to filter links by")
+  .option(
+    "-l, --limit <limit>",
+    "Number of links to fetch",
+    (value) => {
+      const limit = Number(value);
+      if (!/^\d+$/.test(value) || limit < 1 || limit > 100) {
+        throw new InvalidArgumentError("Use an integer between 1 and 100.");
+      }
+      return limit;
+    },
+    10,
+  )
   .action(async ({ search, limit }) => {
     try {
       const config = await getConfig();
@@ -21,7 +32,7 @@ export const links = new Command()
 
       const links = await dub.links.list({
         search,
-        pageSize: limit ? parseInt(limit) : 10,
+        pageSize: limit,
       });
 
       spinner.stop();

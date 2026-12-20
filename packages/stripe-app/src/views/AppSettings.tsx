@@ -26,11 +26,12 @@ const AppSettings = ({
   oauthContext,
   environment,
 }: ExtensionContextValue) => {
-  const credentialsUsed = useRef(false);
+  const usedCode = useRef<string | null>(null);
   const [oauthState, setOAuthState] = useState("");
   const [challenge, setChallenge] = useState("");
   const [disconnecting, setDisconnecting] = useState(false);
   const [connecting, setConnecting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const { workspace, isLoading, mutate } = useWorkspace(stripe);
 
   const code = oauthContext?.code;
@@ -39,106 +40,106 @@ const AppSettings = ({
   // Disconnect workspace
   const disconnectWorkspace = async () => {
     setDisconnecting(true);
+    setError(null);
 
-    const token = await getValidToken({ stripe });
+    try {
+      const token = await getValidToken({ stripe });
 
-    await Promise.all([
-      deleteSecret({
-        stripe,
-        name: "dub_workspace",
-      }),
+      if (token) {
+        await updateWorkspace({
+          token,
+          accountId: null,
+          stripeMode: userContext.account.isSandbox
+            ? "sandbox"
+            : environment.mode,
+        });
+      }
 
-      deleteSecret({
-        stripe,
-        name: "dub_token",
-      }),
-    ]);
-
-    if (token) {
-      await updateWorkspace({
-        token,
-        accountId: null,
-        stripeMode: userContext.account.isSandbox
-          ? "sandbox"
-          : environment.mode,
-      });
+      await Promise.all([
+        deleteSecret({ stripe, name: "dub_workspace" }),
+        deleteSecret({ stripe, name: "dub_token" }),
+      ]);
+      await mutate();
+    } catch {
+      setError("Could not disconnect the workspace. Please try again.");
+    } finally {
+      setDisconnecting(false);
     }
-
-    await mutate();
-    setDisconnecting(false);
   };
 
   // Exchange code for token
   // Fetch the workspace info for the current user
   // Connect the workspace to the stripe account
   // Store the token and workspace info in the secrets
-  const connectWorkspace = async () => {
+  const connectWorkspace = async (code: string, verifier: string) => {
     setConnecting(true);
+    setError(null);
+    setOAuthState("");
+    setChallenge("");
 
-    if (!code || !verifier) {
-      return;
+    try {
+      const token = await getToken({ code, verifier, mode: environment.mode });
+      if (!token) {
+        throw new Error("Missing access token");
+      }
+
+      await setSecret({
+        stripe,
+        name: "dub_token",
+        payload: JSON.stringify(token),
+      });
+
+      const workspace = await getUserInfo({ token });
+      if (!workspace) {
+        throw new Error("Missing workspace");
+      }
+
+      await updateWorkspace({
+        token,
+        accountId: userContext.account.id,
+        stripeMode: userContext.account.isSandbox
+          ? "sandbox"
+          : environment.mode,
+      });
+      await setSecret({
+        stripe,
+        name: "dub_workspace",
+        payload: JSON.stringify(workspace),
+      });
+      await mutate();
+    } catch {
+      setError("Could not connect your Dub workspace. Please try again.");
+    } finally {
+      setConnecting(false);
     }
+  };
 
-    const token = await getToken({
-      code,
-      verifier,
-      mode: environment.mode,
-    });
-
-    if (!token) {
-      return;
+  const prepareSignIn = async () => {
+    try {
+      const { state, challenge } = await createOAuthState();
+      setOAuthState(state);
+      setChallenge(challenge);
+    } catch {
+      setError("Could not start the connection. Please try again.");
     }
-
-    await setSecret({
-      stripe,
-      name: "dub_token",
-      payload: JSON.stringify(token),
-    });
-
-    const workspace = await getUserInfo({ token });
-
-    if (!workspace) {
-      return;
-    }
-
-    await updateWorkspace({
-      token,
-      accountId: userContext.account.id,
-      stripeMode: userContext.account.isSandbox ? "sandbox" : environment.mode,
-    });
-
-    await setSecret({
-      stripe,
-      name: "dub_workspace",
-      payload: JSON.stringify(workspace),
-    });
-
-    await mutate();
-    credentialsUsed.current = true;
-    setConnecting(false);
   };
 
   useEffect(() => {
-    // if there is a workspace, we're done here
-    if (workspace) {
+    if (isLoading || workspace || connecting) {
       return;
     }
 
-    // there is an ongoing oauth flow
-    if (code && verifier && !workspace && !credentialsUsed.current) {
-      connectWorkspace();
+    if (code && verifier && usedCode.current !== code) {
+      usedCode.current = code;
+      void connectWorkspace(code, verifier);
       return;
     }
 
-    // no oauth flow, no token, we need to start one
-    if (!oauthState && !workspace) {
-      createOAuthState().then(({ state, challenge }) => {
-        setOAuthState(state);
-        setChallenge(challenge);
-      });
+    if (!oauthState) {
+      void prepareSignIn();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [workspace, oauthState, code, verifier]);
+  }, [isLoading, workspace, connecting, oauthState, code, verifier]);
 
   if (isLoading || connecting) {
     return <Spinner size="large" />;
@@ -146,6 +147,13 @@ const AppSettings = ({
 
   return (
     <Box css={{ width: "6/12", stack: "y", gap: "large" }}>
+      {error && (
+        <Banner
+          type="critical"
+          description={error}
+          onDismiss={() => setError(null)}
+        />
+      )}
       {workspace ? (
         <Banner
           title="Dub workspace"
@@ -155,12 +163,7 @@ const AppSettings = ({
               type="destructive"
               size="small"
               disabled={disconnecting}
-              onPress={async () => {
-                setDisconnecting(true);
-                await disconnectWorkspace();
-                await mutate();
-                setDisconnecting(false);
-              }}
+              onPress={disconnectWorkspace}
             >
               {disconnecting ? "Disconnecting..." : "Disconnect"}
             </Button>
@@ -169,21 +172,21 @@ const AppSettings = ({
       ) : (
         <SignInView
           description="Connect your Dub workspace with Stripe to start tracking the conversions."
-          primaryAction={{
-            label: connecting
-              ? "Connecting please wait..."
-              : "Connect workspace",
-            href: connecting
-              ? "#"
-              : getOAuthUrl({
-                  state: oauthState,
-                  challenge,
-                  mode: environment.mode,
-                }),
-          }}
+          primaryAction={
+            oauthState && challenge
+              ? {
+                  label: "Connect workspace",
+                  href: getOAuthUrl({
+                    state: oauthState,
+                    challenge,
+                    mode: environment.mode,
+                  }),
+                }
+              : { label: "Try connection", onPress: prepareSignIn }
+          }
           footerContent={
             <>
-              Don&apos;t have an Dub account?{" "}
+              Don&apos;t have a Dub account?{" "}
               <Link href="https://app.dub.co/register" target="_blank" external>
                 Sign up
               </Link>

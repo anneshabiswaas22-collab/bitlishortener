@@ -141,27 +141,6 @@ export const trackLead = async ({
 
     const leadEventId = nanoid(16);
 
-    // Create a function to prepare the lead event payload
-    const createLeadEventPayload = (customerId: string) => {
-      const basePayload = {
-        ...clickData,
-        workspace_id: clickData.workspace_id || workspace.id, // in case for some reason the click event doesn't have workspace_id
-        event_id: leadEventId,
-        event_name: eventName,
-        customer_id: customerId,
-        metadata: metadata ? JSON.stringify(metadata) : "",
-      };
-
-      return eventQuantity
-        ? Array(eventQuantity)
-            .fill(null)
-            .map(() => ({
-              ...basePayload,
-              event_id: nanoid(16),
-            }))
-        : basePayload;
-    };
-
     if (!customer) {
       const { customer: existingOrNewCustomer } = await getOrCreateCustomer({
         where: {
@@ -189,23 +168,32 @@ export const trackLead = async ({
       customer = existingOrNewCustomer;
     }
 
-    // if wait mode, record the lead event synchronously
-    if (mode === "wait") {
-      const leadEventPayload = createLeadEventPayload(customer.id);
-      const cacheLeadEventPayload = Array.isArray(leadEventPayload)
-        ? leadEventPayload[0]
-        : leadEventPayload;
+    const leadEvent = {
+      ...clickData,
+      workspace_id: clickData.workspace_id || workspace.id,
+      event_id: leadEventId,
+      event_name: eventName,
+      customer_id: customer.id,
+      metadata: metadata ? JSON.stringify(metadata) : "",
+    };
+    const leadEventPayload = eventQuantity
+      ? Array.from({ length: eventQuantity }, (_, index) =>
+          index === 0 ? leadEvent : { ...leadEvent, event_id: nanoid(16) },
+        )
+      : leadEvent;
 
+    // In wait mode, make the lead available to subsequent sale requests before replying.
+    if (mode === "wait") {
       await Promise.all([
         // Cache the latest lead event for 5 minutes because the ingested event is not available immediately on Tinybird
         // we're setting two keys because we want to support the use case where the customer has multiple lead events
-        redis.set(`leadCache:${customer.id}`, cacheLeadEventPayload, {
+        redis.set(`leadCache:${customer.id}`, leadEvent, {
           ex: 60 * 5,
         }),
 
         redis.set(
           `leadCache:${customer.id}:${stringifiedEventName}`,
-          cacheLeadEventPayload,
+          leadEvent,
           {
             ex: 60 * 5,
           },
@@ -217,7 +205,7 @@ export const trackLead = async ({
       (async () => {
         // for deferred mode, we defer the lead event creation to a subsequent request
         if (mode !== "deferred") {
-          await recordLead(createLeadEventPayload(customer.id));
+          await recordLead(leadEventPayload);
         }
         if (
           customerAvatar &&

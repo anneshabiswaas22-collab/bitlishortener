@@ -3,6 +3,7 @@ import { getLeadEvent } from "@/lib/tinybird";
 import { WorkspaceProps } from "@/lib/types";
 import { createShopifyLead } from "./create-lead";
 import { createShopifySale } from "./create-sale";
+import { RetryableShopifyOrderError } from "./error";
 import { ShopifyOrder } from "./schema";
 
 // Process the order from Shopify webhook
@@ -44,7 +45,7 @@ export async function processShopifyOrder({
       if (!leadData) {
         // Not a skip — we cannot tell "no lead" from "Tinybird unavailable".
         // Throw so the job retries rather than creating a duplicate customer.
-        throw new Error(
+        throw new RetryableShopifyOrderError(
           `Lead event not found for customer ${customer.id}; refusing to re-attribute.`,
         );
       }

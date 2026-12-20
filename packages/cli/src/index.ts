@@ -4,24 +4,19 @@ import { config } from "@/commands/config";
 import { domains } from "@/commands/domains";
 import { login } from "@/commands/login";
 import { shorten } from "@/commands/shorten";
-import { getPackageInfo } from "@/utils/get-package-info";
+import { handleError } from "@/utils/handle-error";
 import { Command } from "commander";
+import { version } from "../package.json";
 import { links } from "./commands/links";
 
 process.on("SIGINT", () => process.exit(0));
 process.on("SIGTERM", () => process.exit(0));
 
 async function main() {
-  const packageInfo = await getPackageInfo();
-
   const program = new Command()
     .name("dub")
     .description("A CLI for shortening links with the Dub API.")
-    .version(
-      packageInfo.version || "1.0.0",
-      "-v, --version",
-      "display the version number",
-    );
+    .version(version, "-v, --version", "display the version number");
 
   program
     .addCommand(login)
@@ -30,7 +25,7 @@ async function main() {
     .addCommand(shorten)
     .addCommand(links);
 
-  program.parse();
+  await program.parseAsync();
 }
 
-main();
+main().catch(handleError);

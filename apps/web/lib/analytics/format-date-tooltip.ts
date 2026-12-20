@@ -1,4 +1,4 @@
-import { getDaysDifference } from "@dub/utils";
+import { getStartEndDates } from "./utils/get-start-end-dates";
 
 export const formatDateTooltip = (
   date: Date,
@@ -16,49 +16,41 @@ export const formatDateTooltip = (
     timezone?: string;
   },
 ) => {
-  // Convert date to local timezone (or provided timezone if specified)
-  const targetDate = new Date(
-    date.toLocaleString("en-US", { timeZone: timezone }),
-  );
+  let granularity =
+    interval === "24h"
+      ? "hour"
+      : interval === "ytd" || interval === "1y" || interval === "all"
+        ? "month"
+        : "day";
 
-  if (interval === "all" && dataAvailableFrom) {
-    start = dataAvailableFrom;
-    end = new Date(Date.now());
+  if (start || (interval === "all" && dataAvailableFrom)) {
+    ({ granularity } = getStartEndDates({
+      interval,
+      start,
+      end,
+      dataAvailableFrom,
+      timezone,
+    }));
   }
 
-  if (start && end) {
-    const daysDifference = getDaysDifference(start, end);
-
-    if (daysDifference <= 2)
-      return targetDate.toLocaleTimeString("en-US", {
-        hour: "numeric",
-        minute: "numeric",
-      });
-    else if (daysDifference > 90)
-      return targetDate.toLocaleDateString("en-US", {
-        month: "short",
-        year: "numeric",
-      });
-  } else if (interval) {
-    switch (interval) {
-      case "24h":
-        return targetDate.toLocaleTimeString("en-US", {
-          hour: "numeric",
-          minute: "numeric",
-        });
-      case "ytd":
-      case "1y":
-      case "all":
-        return targetDate.toLocaleDateString("en-US", {
-          month: "short",
-          year: "numeric",
-        });
-      default:
-        break;
-    }
+  if (granularity === "hour") {
+    return date.toLocaleTimeString("en-US", {
+      timeZone: timezone,
+      hour: "numeric",
+      minute: "numeric",
+    });
   }
 
-  return targetDate.toLocaleDateString("en-US", {
+  if (granularity === "month") {
+    return date.toLocaleDateString("en-US", {
+      timeZone: timezone,
+      month: "short",
+      year: "numeric",
+    });
+  }
+
+  return date.toLocaleDateString("en-US", {
+    timeZone: timezone,
     weekday: "short",
     month: "short",
     day: "numeric",

@@ -9,7 +9,7 @@ import {
   workspaceUserSchema,
 } from "@/lib/zod/schemas/workspaces";
 import { pluralize } from "@dub/utils";
-import { WorkspaceRole } from "@prisma/client";
+import { Prisma, WorkspaceRole } from "@prisma/client";
 import { NextResponse } from "next/server";
 import * as z from "zod/v4";
 
@@ -61,6 +61,40 @@ const updateRoleSchema = z.object({
   role: z.enum(WorkspaceRole),
 });
 
+function updateWorkspaceMembership<T>(
+  workspaceId: string,
+  update: (tx: Prisma.TransactionClient) => Promise<T>,
+) {
+  return prisma.$transaction(async (tx) => {
+    // Role changes and removals must check ownership under the same lock.
+    await tx.$queryRaw`SELECT id FROM Project WHERE id = ${workspaceId} FOR UPDATE`;
+    return update(tx);
+  });
+}
+
+async function assertOtherOwner(
+  tx: Prisma.TransactionClient,
+  workspaceId: string,
+  userId: string,
+) {
+  const otherOwner = await tx.projectUsers.findFirst({
+    where: {
+      projectId: workspaceId,
+      role: "owner",
+      userId: { not: userId },
+    },
+    select: { id: true },
+  });
+
+  if (!otherOwner) {
+    throw new DubApiError({
+      code: "bad_request",
+      message:
+        "Cannot remove owner from workspace. Please transfer ownership to another user first.",
+    });
+  }
+}
+
 // PATCH /api/workspaces/[idOrSlug]/users – update a user's role for a specific workspace
 export const PATCH = withWorkspace(
   async ({ req, workspace }) => {
@@ -71,20 +105,37 @@ export const PATCH = withWorkspace(
       plan: workspace.plan,
     });
 
-    const workspaceUser = await prisma.projectUsers.update({
-      where: {
-        userId_projectId: {
-          projectId: workspace.id,
-          userId,
-        },
-        user: {
-          isMachine: false,
-        },
+    const workspaceUser = await updateWorkspaceMembership(
+      workspace.id,
+      async (tx) => {
+        const where = {
+          userId_projectId: {
+            projectId: workspace.id,
+            userId,
+          },
+          user: {
+            isMachine: false,
+          },
+        };
+        const current = await tx.projectUsers.findUnique({
+          where,
+          select: { role: true },
+        });
+
+        if (!current) {
+          throw new DubApiError({
+            code: "not_found",
+            message: "User not found.",
+          });
+        }
+
+        if (current.role === "owner" && role !== "owner") {
+          await assertOtherOwner(tx, workspace.id, userId);
+        }
+
+        return tx.projectUsers.update({ where, data: { role } });
       },
-      data: {
-        role,
-      },
-    });
+    );
 
     return NextResponse.json(workspaceUser);
   },
@@ -110,111 +161,69 @@ export const DELETE = withWorkspace(
       });
     }
 
-    const [projectUser, totalOwners] = await Promise.all([
-      prisma.projectUsers.findUnique({
+    await updateWorkspaceMembership(workspace.id, async (tx) => {
+      const membershipKey = {
+        projectId: workspace.id,
+        userId,
+      };
+      const projectUser = await tx.projectUsers.findUnique({
         where: {
-          userId_projectId: {
-            projectId: workspace.id,
-            userId,
-          },
+          userId_projectId: membershipKey,
         },
         select: {
           role: true,
           user: {
             select: {
-              id: true,
               isMachine: true,
               defaultWorkspace: true,
             },
           },
         },
-      }),
+      });
 
-      prisma.projectUsers.count({
+      if (!projectUser) {
+        throw new DubApiError({
+          code: "not_found",
+          message: "User not found.",
+        });
+      }
+
+      if (projectUser.role === "owner") {
+        await assertOtherOwner(tx, workspace.id, userId);
+      }
+
+      const activeRestrictedTokens = await tx.restrictedToken.count({
         where: {
-          projectId: workspace.id,
-          role: "owner",
+          ...membershipKey,
+          lastUsed: {
+            not: null,
+          },
         },
-      }),
-    ]);
-
-    if (!projectUser) {
-      throw new DubApiError({
-        code: "not_found",
-        message: "User not found.",
       });
-    }
 
-    // If there is only one owner and the user is an owner and the user is trying to remove themselves
-    if (
-      totalOwners === 1 &&
-      projectUser.role === "owner" &&
-      userId === session.user.id
-    ) {
-      throw new DubApiError({
-        code: "bad_request",
-        message:
-          "Cannot remove owner from workspace. Please transfer ownership to another user first.",
+      if (activeRestrictedTokens) {
+        const tokenTense = pluralize("token", activeRestrictedTokens);
+        throw new DubApiError({
+          code: "bad_request",
+          message: `This user has ${activeRestrictedTokens} active restricted ${tokenTense}. Please remove the ${tokenTense} first before removing the user from the workspace.`,
+        });
+      }
+
+      await tx.projectUsers.delete({
+        where: { userId_projectId: membershipKey },
       });
-    }
 
-    const activeRestrictedTokens = await prisma.restrictedToken.count({
-      where: {
-        projectId: workspace.id,
-        userId,
-        lastUsed: {
-          not: null,
-        },
-      },
+      await tx.restrictedToken.deleteMany({ where: membershipKey });
+
+      if (projectUser.user.isMachine) {
+        await tx.user.delete({ where: { id: userId } });
+      } else if (workspace.slug === projectUser.user.defaultWorkspace) {
+        await tx.user.update({
+          where: { id: userId },
+          data: { defaultWorkspace: null },
+        });
+      }
     });
-
-    if (activeRestrictedTokens) {
-      const tokenTense = pluralize("token", activeRestrictedTokens);
-      throw new DubApiError({
-        code: "bad_request",
-        message: `This user has ${activeRestrictedTokens} active restricted ${tokenTense}. Please remove the ${tokenTense} first before removing the user from the workspace.`,
-      });
-    }
-
-    await Promise.all([
-      // Remove the user from the workspace
-      prisma.projectUsers.delete({
-        where: {
-          userId_projectId: {
-            projectId: workspace.id,
-            userId,
-          },
-        },
-      }),
-
-      // Remove tokens associated with the user from the workspace
-      prisma.restrictedToken.deleteMany({
-        where: {
-          projectId: workspace.id,
-          userId,
-        },
-      }),
-
-      // Remove the default workspace for the user if they are leaving the workspace
-      workspace.slug === projectUser.user.defaultWorkspace &&
-        prisma.user.update({
-          where: {
-            id: userId,
-          },
-          data: {
-            defaultWorkspace: null,
-          },
-        }),
-    ]);
-
-    // delete the user if it's a machine user
-    if (projectUser.user.isMachine) {
-      await prisma.user.delete({
-        where: {
-          id: userId,
-        },
-      });
-    }
 
     return NextResponse.json({
       userId,

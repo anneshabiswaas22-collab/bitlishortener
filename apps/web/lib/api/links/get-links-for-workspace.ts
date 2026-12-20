@@ -1,5 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { getLinksQuerySchemaExtended } from "@/lib/zod/schemas/links";
+import {
+  linkConstructorSimple,
+  punyEncode,
+  safeDecodeURIComponent,
+} from "@dub/utils";
+import type { Prisma } from "@prisma/client";
 import * as z from "zod/v4";
 import { DubApiError } from "../errors";
 import { buildPaginationQuery } from "../pagination";
@@ -15,8 +21,36 @@ export interface GetLinksForWorkspaceProps
   endDate?: Date;
 }
 
+function getExactLinkSearch(search: string): Prisma.LinkWhereInput {
+  const keyFilter = { key: { startsWith: search } };
+  let url: URL;
+
+  try {
+    url = new URL(search);
+  } catch {
+    return keyFilter;
+  }
+
+  if (url.protocol !== "https:" && url.protocol !== "http:") {
+    return keyFilter;
+  }
+
+  const domain = url.hostname;
+  const path = safeDecodeURIComponent(url.pathname).replace(/^\/+|\/+$/g, "");
+
+  if (!path) {
+    return { domain };
+  }
+
+  const key = encodeKeyIfCaseSensitive({ domain, key: punyEncode(path) });
+
+  return {
+    shortLink: { startsWith: linkConstructorSimple({ domain, key }) },
+  };
+}
+
 export async function getLinksForWorkspace(filters: GetLinksForWorkspaceProps) {
-  let {
+  const {
     workspaceId,
     domain,
     tagId,
@@ -67,23 +101,6 @@ export async function getLinksForWorkspace(filters: GetLinksForWorkspaceProps) {
 
   const combinedTagIds = combineTagIds({ tagId, tagIds });
 
-  if (searchMode === "exact" && search) {
-    try {
-      const url = new URL(search);
-      const domain = url.hostname;
-      const key = url.pathname.slice(1);
-
-      if (key) {
-        const encodedKey = encodeKeyIfCaseSensitive({
-          domain,
-          key,
-        });
-
-        search = search.replace(key, encodedKey);
-      }
-    } catch (e) {}
-  }
-
   const links = await prisma.link.findMany({
     where: {
       ...(linkIds && { id: { in: linkIds } }),
@@ -112,23 +129,14 @@ export async function getLinksForWorkspace(filters: GetLinksForWorkspaceProps) {
             ]),
         ...(search
           ? [
-              {
-                ...(searchMode === "fuzzy" && {
-                  OR: [
-                    {
-                      shortLink: { contains: search },
-                    },
-                    {
-                      url: { contains: search },
-                    },
-                  ],
-                }),
-                ...(searchMode === "exact" && {
-                  [search.startsWith("https://") ? "shortLink" : "key"]: {
-                    startsWith: search,
+              searchMode === "exact"
+                ? getExactLinkSearch(search)
+                : {
+                    OR: [
+                      { shortLink: { contains: search } },
+                      { url: { contains: search } },
+                    ],
                   },
-                }),
-              },
             ]
           : []),
       ],

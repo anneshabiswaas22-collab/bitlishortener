@@ -1,6 +1,6 @@
 import { tool } from "ai";
 import { z } from "zod";
-import { vectorIndex } from "../upstash/vector";
+import { getVectorIndex } from "../upstash/vector";
 
 export const findRelevantDocsTool = tool({
   description: "Finds the most relevant docs / help article for a given query.",
@@ -8,7 +8,7 @@ export const findRelevantDocsTool = tool({
     query: z.string().describe("The query to search for."),
   }),
   execute: async ({ query }) => {
-    const result = await vectorIndex.query({
+    const result = await getVectorIndex().query({
       data: query,
       topK: 4,
       includeMetadata: true,

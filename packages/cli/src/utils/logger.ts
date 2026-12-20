@@ -2,7 +2,7 @@ import chalk from "chalk";
 
 export const logger = {
   error(...args: unknown[]) {
-    console.log(chalk.red(...args));
+    console.error(chalk.red(...args));
   },
   warn(...args: unknown[]) {
     console.log(chalk.yellow(...args));

@@ -120,7 +120,7 @@ export interface TagProps {
 
 export type UtmTemplateProps = UtmTemplate;
 export type UtmTemplateWithUserProps = UtmTemplateProps & {
-  user?: UserProps;
+  user: Pick<User, "id" | "name" | "email" | "image"> | null;
 };
 
 export type PlanProps = (typeof plans)[number];
