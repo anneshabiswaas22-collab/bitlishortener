@@ -68,9 +68,9 @@ model BitlishortenerReliabilityIncidentsF09 {
   id             String   @id @default(cuid())
   tenantId       String   @map("tenant_id")
   idempotencyKey String?  @map("idempotency_key")
-  namespace      String
+  namespace      String @db.VarChar(128)
   objectId       String   @map("object_id")
-  relation       String
+  relation       String @db.VarChar(32)
   subjectId      String   @map("subject_id")
   decision       String   @default("allow")
   status         String   @default("active")

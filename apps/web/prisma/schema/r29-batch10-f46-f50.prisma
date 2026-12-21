@@ -65,6 +65,7 @@ model BitlishortenerPartnerDealRegF48 {
   updatedAt           DateTime @updatedAt
 
   @@unique([tenantId, dealKey])
+  @@index([tenantId, prospectDomainHash, ownerLockExpiresAt])
   @@unique([tenantId, idempotencyKey])
   @@index([tenantId, status, updatedAt])
   @@map("bitlishortener_partner_deal_reg_f48")

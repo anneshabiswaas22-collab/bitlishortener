@@ -88,6 +88,7 @@ model BitlishortenerSubAffiliateNetworkF74 {
   updatedAt           DateTime @updatedAt
 
   @@unique([tenantId, networkKey])
+  @@index([tenantId, childPartnerId, parentPartnerId])
   @@unique([tenantId, idempotencyKey])
   @@index([tenantId, status, updatedAt])
   @@map("bitlishortener_sub_affiliate_network_f74")

@@ -153,6 +153,7 @@ model BitlishortenerR29AuditLedger {
   entryHash    String   @map("entry_hash")
   createdAt    DateTime @default(now()) @map("created_at")
 
+  @@unique([tenantId, featureCode, prevHash], map: "r29_single_successor")
   @@index([tenantId, featureCode, createdAt])
   @@index([tenantId, entityId])
   @@map("bitlishortener_r29_audit_ledger")
