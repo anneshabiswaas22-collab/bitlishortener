@@ -1,0 +1,111 @@
+model BitlishortenerEdgeCachePoliciesF21 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  policyKey      String
+  routePattern   String
+  ttlSeconds     Int      @default(60)
+  staleWhileRevalidate Int @default(300)
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, policyKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_edge_cache_policies_f21")
+}
+
+model BitlishortenerCrdtDocsF22 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  docSlug        String
+  lamportClock   Int      @default(1)
+  activePeers    Int      @default(1)
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, docSlug])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_crdt_docs_f22")
+}
+
+model BitlishortenerBiDashboardsF23 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  dashboardSlug  String
+  embedMode      String   @default("signed_jwt")
+  refreshSeconds Int      @default(300)
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, dashboardSlug])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_bi_dashboards_f23")
+}
+
+model BitlishortenerPdfExportsF24 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  reportSlug     String
+  templateName   String   @default("executive_summary")
+  renderState    String   @default("queued")
+  contentSha256  String
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, renderState, updatedAt])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_pdf_exports_f24")
+}
+
+model BitlishortenerFeatureFlagsF25 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  flagKey        String
+  rolloutPct     Int      @default(0)
+  killSwitch     Boolean  @default(false)
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, flagKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_feature_flags_f25")
+}

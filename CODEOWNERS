@@ -1,0 +1,8 @@
+# Code Owners for bitlishortener
+* @anneshabiswaas22-collab
+/.github/ @anneshabiswaas22-collab
+/ci/ @anneshabiswaas22-collab
+/scripts/ci/ @anneshabiswaas22-collab
+/docs/engineering/ @anneshabiswaas22-collab
+/apps/web/lib/auth/ @anneshabiswaas22-collab
+/apps/web/prisma/ @anneshabiswaas22-collab

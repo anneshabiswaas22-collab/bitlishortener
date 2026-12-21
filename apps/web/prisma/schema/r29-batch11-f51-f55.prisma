@@ -1,0 +1,118 @@
+model BitlishortenerEdgeAbTestingF51 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  experimentKey   String
+  controlUrl      String
+  variantUrl      String
+  trafficSplitBps Int      @default(5000)
+  srmAlerted      Boolean  @default(false)
+  status          String   @default("active")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, experimentKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_edge_ab_testing_f51")
+}
+
+model BitlishortenerRevenueWebhooksF52 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  eventKey        String
+  processor       String   @default("stripe")
+  eventType       String   @default("charge.succeeded")
+  currency        String   @default("USD")
+  netAmountCents  Int
+  clawbackCents   Int      @default(0)
+  status          String   @default("processed")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, eventKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_revenue_webhooks_f52")
+}
+
+model BitlishortenerPromoCodeAttributionF53 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  promoCode       String
+  partnerId       String
+  platform        String   @default("shopify")
+  velocityCapRpm  Int      @default(60)
+  leakAlerted     Boolean  @default(false)
+  status          String   @default("active")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, promoCode])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_promo_code_attribution_f53")
+}
+
+model BitlishortenerConversionApiCapiF54 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  pipelineKey     String
+  provider        String   @default("meta_v20")
+  pixelId         String
+  emqScore        Float    @default(8.5)
+  status          String   @default("active")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, pipelineKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_conversion_api_capi_f54")
+}
+
+model BitlishortenerLinkInBioMicrositesF55 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  micrositeSlug   String
+  cnameHost       String
+  themeTokenId    String   @default("r05-minimal-light")
+  safetyVerified  Boolean  @default(true)
+  status          String   @default("published")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, micrositeSlug])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_link_in_bio_microsites_f55")
+}

@@ -1,0 +1,111 @@
+model BitlishortenerRegionalShardDirectoryF36 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  shardKey       String
+  homeRegion     String
+  replicationMode String  @default("active-active")
+  ttfbBudgetMs   Int      @default(80)
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, shardKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_regional_shard_directory_f36")
+}
+
+model BitlishortenerEcosystemFederationLinksF37 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  federationKey  String
+  partnerOrgId   String
+  handshakeState String   @default("proposed")
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, federationKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_ecosystem_federation_links_f37")
+}
+
+model BitlishortenerWebWorkspaceSessionsF38 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  sessionKey     String
+  userId         String
+  shellVersion   String   @default("1.0.0")
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, sessionKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_web_workspace_sessions_f38")
+}
+
+model BitlishortenerDesktopSyncStateF39 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  deviceId       String
+  lastSeq        Int      @default(0)
+  airGappedMode  Boolean  @default(false)
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, deviceId])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_desktop_sync_state_f39")
+}
+
+model BitlishortenerPlatformIntegrationBindingsF40 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  bindingKey     String
+  platformId     String
+  bindingStatus  String   @default("standalone")
+  zedToken       String
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, bindingKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_platform_integration_bindings_f40")
+}

@@ -1,0 +1,118 @@
+model BitlishortenerAnycastEdgeCacheF41 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  routeKey       String
+  originUrl      String
+  popRegion      String   @default("global-anycast")
+  rttBudgetMs    Int      @default(12)
+  swrTtlSeconds  Int      @default(60)
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, routeKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_anycast_edge_cache_f41")
+}
+
+model BitlishortenerFirstPartyAttributionSdkF42 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  idempotencyKey      String?
+  sdkKey              String
+  cnameHost           String
+  consentMode         String   @default("gdpr_strict")
+  probabilisticFallback Boolean @default(true)
+  status              String   @default("active")
+  payloadJson         Json
+  auditChecksum       String
+  version             Int      @default(1)
+  createdBy           String
+  updatedBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, sdkKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_first_party_attribution_sdk_f42")
+}
+
+model BitlishortenerZeroGmvPartnerPortalF43 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  partnerSlug    String
+  portalDomain   String
+  kycStatus      String   @default("pending")
+  fairUseTier    String   @default("growth_100k")
+  gmvTaxBps      Int      @default(0)
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, partnerSlug])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_zero_gmv_partner_portal_f43")
+}
+
+model BitlishortenerAutomatedPayoutsTaxF44 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  payoutKey       String
+  partnerId       String
+  taxFormType     String   @default("W-9")
+  payoutRail      String   @default("stripe_connect")
+  currency        String   @default("USD")
+  amountCents     Int
+  status          String   @default("scheduled")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, payoutKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_automated_payouts_tax_f44")
+}
+
+model BitlishortenerDeferredDeepLinksF45 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  appKey         String
+  iosBundleId    String
+  androidPackage String
+  skadNetworkId  String
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, appKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_deferred_deep_links_f45")
+}

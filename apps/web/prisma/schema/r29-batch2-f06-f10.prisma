@@ -1,0 +1,113 @@
+// Batch 2 (Part of #19): R29-F06 through R29-F10 normalized production models
+
+model BitlishortenerCoreF06State {
+  id             String   @id @default(cuid())
+  tenantId       String   @map("tenant_id")
+  idempotencyKey String?  @map("idempotency_key")
+  ruleName       String   @map("rule_name")
+  status         String   @default("active")
+  payloadJson    Json     @map("payload_json")
+  auditChecksum  String   @map("audit_checksum")
+  lastLatencyMs  Int      @default(0) @map("last_latency_ms")
+  version        Int      @default(1)
+  createdBy      String   @map("created_by")
+  updatedBy      String   @map("updated_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, ruleName])
+  @@index([tenantId, status])
+  @@index([tenantId, updatedAt])
+  @@map("bitlishortener_core_f06_state_f06")
+}
+
+model BitlishortenerCoreF07State {
+  id             String   @id @default(cuid())
+  tenantId       String   @map("tenant_id")
+  idempotencyKey String?  @map("idempotency_key")
+  policyName     String   @map("policy_name")
+  status         String   @default("active")
+  payloadJson    Json     @map("payload_json")
+  auditChecksum  String   @map("audit_checksum")
+  blockedCount   Int      @default(0) @map("blocked_count")
+  version        Int      @default(1)
+  createdBy      String   @map("created_by")
+  updatedBy      String   @map("updated_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, policyName])
+  @@index([tenantId, status])
+  @@index([tenantId, updatedAt])
+  @@map("bitlishortener_core_f07_state_f07")
+}
+
+model BitlishortenerCoreF08State {
+  id             String   @id @default(cuid())
+  tenantId       String   @map("tenant_id")
+  idempotencyKey String?  @map("idempotency_key")
+  connectorName  String   @map("connector_name")
+  targetSystem   String   @map("target_system")
+  status         String   @default("active")
+  payloadJson    Json     @map("payload_json")
+  auditChecksum  String   @map("audit_checksum")
+  syncedEvents   Int      @default(0) @map("synced_events")
+  version        Int      @default(1)
+  createdBy      String   @map("created_by")
+  updatedBy      String   @map("updated_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, connectorName])
+  @@index([tenantId, status])
+  @@index([tenantId, updatedAt])
+  @@map("bitlishortener_core_f08_state_f08")
+}
+
+model BitlishortenerReliabilityIncidentsF09 {
+  id             String   @id @default(cuid())
+  tenantId       String   @map("tenant_id")
+  idempotencyKey String?  @map("idempotency_key")
+  namespace      String @db.VarChar(128)
+  objectId       String   @map("object_id")
+  relation       String @db.VarChar(32)
+  subjectId      String   @map("subject_id")
+  decision       String   @default("allow")
+  status         String   @default("active")
+  payloadJson    Json     @map("payload_json")
+  auditChecksum  String   @map("audit_checksum")
+  version        Int      @default(1)
+  createdBy      String   @map("created_by")
+  updatedBy      String   @map("updated_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, namespace, objectId, relation, subjectId])
+  @@index([tenantId, status])
+  @@index([tenantId, updatedAt])
+  @@map("bitlishortener_reliability_incidents_f09")
+}
+
+model BitlishortenerAiRoutingTracesF10 {
+  id              String   @id @default(cuid())
+  tenantId        String   @map("tenant_id")
+  idempotencyKey  String?  @map("idempotency_key")
+  routeName       String   @map("route_name")
+  selectedModel   String   @map("selected_model")
+  dlpVerdict      String   @map("dlp_verdict")
+  estimatedCostUsd Float   @default(0.0) @map("estimated_cost_usd")
+  latencyBudgetMs Int      @default(250) @map("latency_budget_ms")
+  status          String   @default("active")
+  payloadJson     Json     @map("payload_json")
+  auditChecksum   String   @map("audit_checksum")
+  version         Int      @default(1)
+  createdBy       String   @map("created_by")
+  updatedBy       String   @map("updated_by")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, routeName])
+  @@index([tenantId, status])
+  @@index([tenantId, updatedAt])
+  @@map("bitlishortener_ai_routing_traces_f10")
+}

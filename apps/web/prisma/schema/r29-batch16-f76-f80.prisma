@@ -1,0 +1,120 @@
+model BitlishortenerPartnerChurnScorerF76 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  idempotencyKey      String?
+  partnerScoreKey     String
+  partnerId           String
+  churnRiskScore      Float    @default(0.1)
+  potentialScore      Float    @default(0.5)
+  riskBand            String   @default("low")
+  status              String   @default("scored")
+  payloadJson         Json
+  auditChecksum       String
+  version             Int      @default(1)
+  createdBy           String
+  updatedBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, partnerScoreKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_partner_churn_scorer_f76")
+}
+
+model BitlishortenerMeteredAttributionApiF77 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  idempotencyKey      String?
+  meterKey            String
+  planTier            String   @default("pro")
+  includedUnits       Int      @default(100000)
+  consumedUnits       Int      @default(0)
+  overageCents        Int      @default(0)
+  status              String   @default("active")
+  payloadJson         Json
+  auditChecksum       String
+  version             Int      @default(1)
+  createdBy           String
+  updatedBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, meterKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_metered_attribution_api_f77")
+}
+
+model BitlishortenerCommissionReconcileF78 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  idempotencyKey      String?
+  reconcileKey        String
+  periodKey           String
+  expectedTotalCents  Int      @default(0)
+  settledTotalCents   Int      @default(0)
+  discrepancyCents    Int      @default(0)
+  ledgerChainHash     String
+  status              String   @default("reconciled")
+  payloadJson         Json
+  auditChecksum       String
+  version             Int      @default(1)
+  createdBy           String
+  updatedBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, reconcileKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_commission_reconcile_f78")
+}
+
+model BitlishortenerOpenWeightMlEvalF79 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  idempotencyKey      String?
+  evalRunKey          String
+  taskDomain          String   @default("malicious_link_guard")
+  modelId             String
+  f1Score             Float    @default(0.92)
+  p95LatencyMs        Int      @default(45)
+  artifactSha256      String
+  status              String   @default("approved")
+  payloadJson         Json
+  auditChecksum       String
+  version             Int      @default(1)
+  createdBy           String
+  updatedBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, evalRunKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_open_weight_ml_eval_f79")
+}
+
+model BitlishortenerAutonomousNlExecF80 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  idempotencyKey      String?
+  executionKey        String
+  intentCategory      String   @default("link_ops")
+  requiresApproval    Boolean  @default(false)
+  planDigestSha256    String
+  status              String   @default("planned")
+  payloadJson         Json
+  auditChecksum       String
+  version             Int      @default(1)
+  createdBy           String
+  updatedBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, executionKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_autonomous_nl_exec_f80")
+}

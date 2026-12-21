@@ -1,0 +1,114 @@
+model BitlishortenerCommsDeliveryLogF26 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  messageKey     String
+  senderDomain   String
+  dkimSelector   String   @default("s1")
+  direction      String   @default("outbound")
+  deliveryState  String   @default("queued")
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, messageKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_comms_delivery_log_f26")
+}
+
+model BitlishortenerEnterpriseScimSyncF27 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  connectionKey  String
+  protocol       String   @default("oidc")
+  scimGroupId    String
+  mappedRole     String   @default("member")
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, connectionKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_enterprise_scim_sync_f27")
+}
+
+model BitlishortenerGraphSyncEntitiesF28 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  entityKey      String
+  entityType     String   @default("concept")
+  hopDepth       Int      @default(2)
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, entityKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_graph_sync_entities_f28")
+}
+
+model BitlishortenerAudioMediaSessionsF29 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  sessionKey     String
+  locale         String   @default("en-US")
+  codec          String   @default("opus")
+  vadEnabled     Boolean  @default(true)
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, sessionKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_audio_media_sessions_f29")
+}
+
+model BitlishortenerOcrExtractionJobsF30 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  jobKey         String
+  engineTier     String   @default("tesseract")
+  pageCount      Int      @default(1)
+  jobState       String   @default("queued")
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, jobKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_ocr_extraction_jobs_f30")
+}

@@ -1,0 +1,115 @@
+model BitlishortenerSdkContractsF16 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  contractKey    String
+  specVersion    String
+  protocol       String
+  compatibility  String   @default("backward_compatible")
+  status         String   @default("frozen")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, contractKey, specVersion])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_sdk_contracts_f16")
+}
+
+model BitlishortenerStoragePartitionsF17 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  partitionKey   String
+  storageTier    String
+  backupState    String   @default("scheduled")
+  checksumSha256 String
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, partitionKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, backupState, updatedAt])
+  @@map("bitlishortener_storage_partitions_f17")
+}
+
+model BitlishortenerE2eeVaultRecordsF18 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  secretSlug     String
+  keyVersion     Int      @default(1)
+  cipherSuite    String   @default("aes-256-gcm")
+  status         String   @default("sealed")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, secretSlug])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_e2ee_vault_records_f18")
+}
+
+model BitlishortenerImporterJobsF19 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  sourceProvider String
+  templateSlug   String
+  importedCount  Int      @default(0)
+  failedCount    Int      @default(0)
+  status         String   @default("queued")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, sourceProvider, updatedAt])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_importer_jobs_f19")
+}
+
+model BitlishortenerBillingUsageLedgersF20 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  meterName      String
+  planTier       String   @default("pro")
+  units          Int      @default(0)
+  unitPriceCents Int      @default(0)
+  totalCents     Int      @default(0)
+  billingState   String   @default("recorded")
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, meterName, updatedAt])
+  @@index([tenantId, billingState, updatedAt])
+  @@map("bitlishortener_billing_usage_ledgers_f20")
+}

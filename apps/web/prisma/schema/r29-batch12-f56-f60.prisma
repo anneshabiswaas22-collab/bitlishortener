@@ -1,0 +1,116 @@
+model BitlishortenerPhishingBrandGuardF56 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  scanKey         String
+  targetUrl       String
+  riskScore       Int      @default(0)
+  verdict         String   @default("allow")
+  allowlisted     Boolean  @default(false)
+  status          String   @default("active")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, scanKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_phishing_brand_guard_f56")
+}
+
+model BitlishortenerCommissionRulesF57 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  ruleKey         String
+  ruleType        String   @default("tiered_recurring")
+  baseRateBps     Int      @default(2000)
+  recurringMonths Int      @default(12)
+  snapshotHash    String
+  status          String   @default("active")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, ruleKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_commission_rules_f57")
+}
+
+model BitlishortenerWhitelabelPortalF58 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  customDomain    String
+  sslCaPrimary    String   @default("letsencrypt")
+  sslCaFallback   String   @default("zerossl")
+  zeroBranding    Boolean  @default(true)
+  status          String   @default("active")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, customDomain])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_whitelabel_portal_f58")
+}
+
+model BitlishortenerBulkLinkQrFactoryF59 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  batchKey        String
+  rowCount        Int
+  lazyHydration   Boolean  @default(false)
+  signedExportSig String
+  status          String   @default("queued")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, batchKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_bulk_link_qr_factory_f59")
+}
+
+model BitlishortenerBiAttributionSyncF60 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  syncKey         String
+  destination     String   @default("posthog_r07_and_sql_r37")
+  dedupedEvents   Int      @default(0)
+  ltvCacRatio     Float    @default(0)
+  status          String   @default("synced")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, syncKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_bi_attribution_sync_f60")
+}

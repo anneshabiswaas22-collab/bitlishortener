@@ -1,0 +1,112 @@
+// Batch 3 (Part of #19): R29-F11 through R29-F15 normalized production models
+
+model BitlishortenerTelemetrySloWindowsF11 {
+  id             String   @id @default(cuid())
+  tenantId       String   @map("tenant_id")
+  idempotencyKey String?  @map("idempotency_key")
+  windowName     String   @map("window_name")
+  serviceName    String   @map("service_name")
+  sampleRate     Float    @default(0.1) @map("sample_rate")
+  errorBudgetPct Float    @default(99.9) @map("error_budget_pct")
+  status         String   @default("active")
+  payloadJson    Json     @map("payload_json")
+  auditChecksum  String   @map("audit_checksum")
+  version        Int      @default(1)
+  createdBy      String   @map("created_by")
+  updatedBy      String   @map("updated_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, windowName])
+  @@index([tenantId, status])
+  @@index([tenantId, updatedAt])
+  @@map("bitlishortener_telemetry_slo_windows_f11")
+}
+
+model BitlishortenerMcpToolInvocationsF12 {
+  id             String   @id @default(cuid())
+  tenantId       String   @map("tenant_id")
+  idempotencyKey String?  @map("idempotency_key")
+  toolName       String   @map("tool_name")
+  approvalState  String   @default("pending_approval") @map("approval_state")
+  status         String   @default("active")
+  payloadJson    Json     @map("payload_json")
+  auditChecksum  String   @map("audit_checksum")
+  version        Int      @default(1)
+  createdBy      String   @map("created_by")
+  updatedBy      String   @map("updated_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, toolName, idempotencyKey])
+  @@index([tenantId, approvalState])
+  @@index([tenantId, updatedAt])
+  @@map("bitlishortener_mcp_tool_invocations_f12")
+}
+
+model BitlishortenerCloudeventsOutboxF13 {
+  id             String   @id @default(cuid())
+  tenantId       String   @map("tenant_id")
+  idempotencyKey String?  @map("idempotency_key")
+  eventType      String   @map("event_type")
+  targetWorkflow String   @map("target_workflow")
+  deliveryState  String   @default("pending") @map("delivery_state")
+  retryCount     Int      @default(0) @map("retry_count")
+  status         String   @default("active")
+  payloadJson    Json     @map("payload_json")
+  auditChecksum  String   @map("audit_checksum")
+  version        Int      @default(1)
+  createdBy      String   @map("created_by")
+  updatedBy      String   @map("updated_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, targetWorkflow, idempotencyKey])
+  @@index([tenantId, deliveryState])
+  @@index([tenantId, updatedAt])
+  @@map("bitlishortener_cloudevents_outbox_f13")
+}
+
+model BitlishortenerSearchSyncCheckpointsF14 {
+  id             String   @id @default(cuid())
+  tenantId       String   @map("tenant_id")
+  idempotencyKey String?  @map("idempotency_key")
+  indexName      String   @map("index_name")
+  cursorToken    String   @map("cursor_token")
+  indexedDocs    Int      @default(0) @map("indexed_docs")
+  status         String   @default("active")
+  payloadJson    Json     @map("payload_json")
+  auditChecksum  String   @map("audit_checksum")
+  version        Int      @default(1)
+  createdBy      String   @map("created_by")
+  updatedBy      String   @map("updated_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, indexName])
+  @@index([tenantId, status])
+  @@index([tenantId, updatedAt])
+  @@map("bitlishortener_search_sync_checkpoints_f14")
+}
+
+model BitlishortenerCiQualitySnapshotsF15 {
+  id             String   @id @default(cuid())
+  tenantId       String   @map("tenant_id")
+  idempotencyKey String?  @map("idempotency_key")
+  suiteName      String   @map("suite_name")
+  gateVerdict    String   @default("passed") @map("gate_verdict")
+  driftCount     Int      @default(0) @map("drift_count")
+  status         String   @default("active")
+  payloadJson    Json     @map("payload_json")
+  auditChecksum  String   @map("audit_checksum")
+  version        Int      @default(1)
+  createdBy      String   @map("created_by")
+  updatedBy      String   @map("updated_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, suiteName])
+  @@index([tenantId, gateVerdict])
+  @@index([tenantId, updatedAt])
+  @@map("bitlishortener_ci_quality_snapshots_f15")
+}

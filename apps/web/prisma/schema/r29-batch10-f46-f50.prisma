@@ -1,0 +1,120 @@
+model BitlishortenerClickFraudShieldF46 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  idempotencyKey  String?
+  ruleKey         String
+  partnerId       String
+  anomalyScore    Int      @default(0)
+  appealStatus    String   @default("active")
+  selfRefBlocked  Boolean  @default(false)
+  status          String   @default("active")
+  payloadJson     Json
+  auditChecksum   String
+  version         Int      @default(1)
+  createdBy       String
+  updatedBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, ruleKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_click_fraud_shield_f46")
+}
+
+model BitlishortenerMultiTouchAttributionF47 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  modelKey       String
+  attributionModel String @default("shapley")
+  halfLifeHours  Int      @default(168)
+  bayesianPrior  Float    @default(0.1)
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, modelKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_multi_touch_attribution_f47")
+}
+
+model BitlishortenerPartnerDealRegF48 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  idempotencyKey      String?
+  dealKey             String
+  partnerId           String
+  prospectDomainHash  String
+  dealValueCents      Int
+  dealStage           String   @default("registered")
+  ownerLockExpiresAt  DateTime
+  status              String   @default("active")
+  payloadJson         Json
+  auditChecksum       String
+  version             Int      @default(1)
+  createdBy           String
+  updatedBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, dealKey])
+  @@index([tenantId, prospectDomainHash, ownerLockExpiresAt])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_partner_deal_reg_f48")
+}
+
+model BitlishortenerVectorQrStudioF49 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  qrKey          String
+  destinationUrl String
+  fgHex          String   @default("#000000")
+  bgHex          String   @default("#FFFFFF")
+  contrastRatio  Float    @default(21.0)
+  watermarkFree  Boolean  @default(true)
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, qrKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_vector_qr_studio_f49")
+}
+
+model BitlishortenerSmartRoutingRulesF50 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String?
+  rulesetKey     String
+  defaultUrl     String
+  dagVerified    Boolean  @default(true)
+  ipStorageMode  String   @default("none_gdpr")
+  status         String   @default("active")
+  payloadJson    Json
+  auditChecksum  String
+  version        Int      @default(1)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, rulesetKey])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, updatedAt])
+  @@map("bitlishortener_smart_routing_rules_f50")
+}
